@@ -20,7 +20,7 @@ page open with the screen on while friends play. If it sleeps, the others wait a
 ## Keeping a world open day and night
 
 A Mac or Linux computer can keep a world open with nobody playing on it. One script sets it up and gives you the world's
-code; friends join with it on the same page as always. See [the server's instructions](https://github.com/nbrawand/mattbox/blob/main/server/README.md).
+code; friends join with it on the same page as always. See [server/README.md](server/README.md).
 
 ## How it connects
 
