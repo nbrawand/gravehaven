@@ -568,6 +568,11 @@
 /* the skill being read stays in view: at the foot of the page on an upright phone, beside the tree on one held sideways */
 @media (min-height: 481px) { #ui .u-tsk { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -10px 14px #0b090de6; } }
 @media (min-height: 481px) and (max-width: 719px) { #ui .u-tsk .br { display: none; } }
+/* skill-top: on a phone held upright the skill being read is the first thing of the tree, like the item info box in the bag. It keeps one height, so the tree never moves under a finger, and stays in view while the tree scrolls */
+@media (orientation: portrait) { #ui.touch .u-treeS > .u-tsk { order: -1; position: sticky; top: -1px; bottom: auto; height: clamp(170px, 30vh, 236px); min-height: 0; grid-template-columns: minmax(0, 1fr) auto; overflow-y: auto; overscroll-behavior: contain; padding: 8px 10px; gap: 6px; border-color: var(--brass-dim); box-shadow: 0 10px 14px #0b090de6; } #ui.touch .u-treeS > .u-tsk .u-lines { font-size: 14px; }
+  /* Learn or Raise stands beside the skill's name, everything else runs the full width; the skill buttons and Take off share one row */
+  #ui.touch .u-treeS > .u-tsk > * { grid-column: 1 / -1; margin: 0; } #ui.touch .u-treeS > .u-tsk > .u-dhead { grid-column: 1; grid-row: 1; } #ui.touch .u-treeS > .u-tsk > .u-do { grid-column: 2; grid-row: 1; align-self: center; margin: 0; } #ui.touch .u-treeS > .u-tsk > .u-do .u-btn { min-height: 44px; }
+  #ui.touch .u-treeS > .u-tsk .u-barpick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } #ui.touch .u-treeS > .u-tsk .u-barpick > span { flex: 1 0 100%; font-size: 13.5px; } }
 @media (min-width: 560px) and (max-height: 480px) {
   #ui .u-hero[data-tab] .u-treeS { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 10px; } #ui .u-treeS > h3 { grid-column: 1 / -1; }
   #ui .u-tree { grid-column: 1; grid-row: 2; } #ui .u-startover { grid-column: 1; grid-row: 3; } #ui .u-tsk { grid-column: 2; grid-row: 2 / span 2; position: sticky; top: 0; align-self: start; }
