@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../guide.css">
 </head>
 <body>
-<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><a href="../basics/index.html" class="on">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></nav>
+<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><details class="menu"><summary aria-label="Menu" title="Menu"><i></i></summary><div class="drop"><a href="../basics/index.html" class="on">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></details></div></nav>
 <main class="wrap">
 <p class="crumbs"><a href="../index.html">Guide</a> › <a href="../basics/index.html">Basics</a></p>
 <h1>Playing with friends</h1>
@@ -46,7 +46,7 @@
 <p>You need the code only once. After that, press Play on the main menu and choose the world from your list. It opens as long as your friend is playing.</p>
 <p>Your hero, your level and your bag are kept inside your friend's world. You get them back every time you join that world again, as long as you use the same phone or browser.</p>
 </div>
-<figure class="phone"><img src="../img/basics/code.jpg" alt="The Menu page, showing the world code, the Copy link button and the list of players" width="600" height="798" loading="lazy"><figcaption>The Menu shows the world code, the Copy link button and who is in the world.</figcaption></figure>
+<figure class="phone"><img src="../img/basics/code.jpg" alt="The Menu page, showing the world code, the Copy link button and the list of players" width="600" height="943" loading="lazy"><figcaption>The Menu shows the world code, the Copy link button and who is in the world.</figcaption></figure>
 </div>
 
 <h2>What happens when the host is away</h2>
@@ -65,5 +65,6 @@
 
 </main>
 <footer><div class="wrap"><a class="btn" href="../../play/">Play Gravehaven</a><p>Gravehaven is an original game. All names, art and monsters are its own.</p></div></footer>
+<script>(function () { var m = document.querySelector('.menu'); addEventListener('click', function (e) { if (!m.contains(e.target)) m.open = false; }); addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.firstElementChild.focus(); } }); addEventListener('pageshow', function () { m.open = false; }); })();</script>
 </body>
 </html>

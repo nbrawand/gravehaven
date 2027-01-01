@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../guide.css">
 </head>
 <body>
-<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><a href="../basics/index.html">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html" class="on">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></nav>
+<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><details class="menu"><summary aria-label="Menu" title="Menu"><i></i></summary><div class="drop"><a href="../basics/index.html">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html" class="on">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></details></div></nav>
 <main class="wrap">
 <p class="crumbs"><a href="../index.html">Guide</a> › <a href="../folk/index.html">Townsfolk</a></p>
 <h1>Ceckard Dain</h1>
@@ -29,7 +29,7 @@
 <h2>Where to find them</h2>
 <p>He stands a step or two from the fire of <a href="../towns/gravehaven.html">Gravehaven</a> at every hour of the day and night.</p>
 <h2>The story so far</h2>
-<p>Under his quests, Dain has a list with the heading "The story so far". Tap a title to read that part, and scroll down if it is long. More parts appear as the town and the act go on. <a href="captain-of-the-watch.html">The Captain</a>, the <a href="guide-of-the-marsh.html">Guide</a> and <a href="sister-ysolde.html">Sister Ysolde</a> each have parts of their own to tell. <a href="../basics/the-story.html">The story</a> says how everything begins.</p>
+<p>Under his quests, Dain has a list with the heading "The story so far". Tap a title to read that part, and scroll down if it is long. More parts appear as the town and the act go on. <a href="captain-of-the-watch.html">The Captain</a>, the <a href="guide-of-the-marsh.html">Guide</a> and <a href="sister-ysolde.html">Sister Ysolde</a> each have parts of their own to tell.</p>
 <p>At a few important moments, a card with Dain's words comes up by itself. It waits until no danger is near. Tap once to close it, or press <kbd>Space</kbd>, <kbd>Enter</kbd> or <kbd>Esc</kbd> on a computer.</p>
 <h2>Quests</h2>
 <ul>
@@ -44,5 +44,6 @@
 
 </main>
 <footer><div class="wrap"><a class="btn" href="../../play/">Play Gravehaven</a><p>Gravehaven is an original game. All names, art and monsters are its own.</p></div></footer>
+<script>(function () { var m = document.querySelector('.menu'); addEventListener('click', function (e) { if (!m.contains(e.target)) m.open = false; }); addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.firstElementChild.focus(); } }); addEventListener('pageshow', function () { m.open = false; }); })();</script>
 </body>
 </html>

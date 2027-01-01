@@ -14,13 +14,12 @@
 <link rel="stylesheet" href="../guide.css">
 </head>
 <body>
-<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><a href="../basics/index.html" class="on">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></nav>
+<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><details class="menu"><summary aria-label="Menu" title="Menu"><i></i></summary><div class="drop"><a href="../basics/index.html" class="on">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></details></div></nav>
 <main class="wrap">
 <p class="crumbs"><a href="../index.html">Guide</a></p>
 <h1>Basics</h1>
 <p class="lede">How to start, play with friends, fight, build, trade and keep your world safe.</p>
 <ul class="cards">
-<li><a class="card" href="the-story.html"><b>The story</b><span>How the adventure begins, and what your hero is looking for.</span></a></li>
 <li><a class="card" href="getting-started.html"><img src="../img/basics/menu.jpg" alt="" loading="lazy"><b>Getting started</b><span>How to start a world and what to do in your first ten minutes.</span></a></li>
 <li><a class="card" href="playing-with-friends.html"><img src="../img/basics/code.jpg" alt="" loading="lazy"><b>Playing with friends</b><span>How one player opens a world and the others join it with a link or a four-letter code.</span></a></li>
 <li><a class="card" href="home-screen.html"><b>Add Gravehaven to your Home Screen</b><span>How to put the game on your phone's Home Screen so that it opens like an app.</span></a></li>
@@ -36,5 +35,6 @@
 
 </main>
 <footer><div class="wrap"><a class="btn" href="../../play/">Play Gravehaven</a><p>Gravehaven is an original game. All names, art and monsters are its own.</p></div></footer>
+<script>(function () { var m = document.querySelector('.menu'); addEventListener('click', function (e) { if (!m.contains(e.target)) m.open = false; }); addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.firstElementChild.focus(); } }); addEventListener('pageshow', function () { m.open = false; }); })();</script>
 </body>
 </html>

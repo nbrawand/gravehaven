@@ -26,13 +26,20 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
 
 /* top bar, on every page */
 .top { position: sticky; top: 0; z-index: 5; background: rgba(12,10,8,.97); border-bottom: 1px solid var(--gold); }
-.top .wrap { display: flex; align-items: baseline; gap: 6px 20px; padding-top: 10px; padding-bottom: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-.top .wrap::-webkit-scrollbar { display: none; }
+.top .wrap { position: relative; display: flex; align-items: center; justify-content: space-between; padding-top: 4px; padding-bottom: 4px; white-space: nowrap; }
 .top a { font: 500 14px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: var(--dim); padding: 6px 0; }
 .top a:hover, .top a.on { color: var(--gold); }
 .top a.brand { color: var(--dim); padding: 2px 0; }
 .top a.brand .gh { display: inline-block; font-size: 21px; line-height: 1.05; margin-right: .2em; filter: drop-shadow(0 1px 0 #000) drop-shadow(0 0 8px #b4272b99); }
-.top a.play { margin-left: auto; color: var(--bone); background: var(--blood); border: 1px solid var(--gold); padding: 8px 12px; font-weight: 700; }
+.top a.play { color: var(--bone); background: var(--blood); font-weight: 700; }
+/* the menu: three bars that open the list of sections, and a cross while it is open */
+.menu summary { list-style: none; cursor: pointer; width: 46px; height: 44px; margin-right: -10px; display: grid; place-items: center; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary i, .menu summary i::before, .menu summary i::after { display: block; width: 24px; height: 2px; background: var(--gold); transition: transform .15s; }
+.menu summary i { position: relative; } .menu summary i::before, .menu summary i::after { content: ''; position: absolute; left: 0; } .menu summary i::before { top: -8px; } .menu summary i::after { top: 8px; }
+.menu[open] summary i { background: transparent; } .menu[open] summary i::before { transform: translateY(8px) rotate(45deg); } .menu[open] summary i::after { transform: translateY(-8px) rotate(-45deg); }
+.menu .drop { position: absolute; right: 18px; top: 100%; width: min(280px, calc(100vw - 36px)); max-height: calc(100vh - 60px); overflow-y: auto; background: #0c0a08; border: 1px solid var(--gold); border-top: 0; box-shadow: 0 12px 30px #000c; }
+.menu .drop a { display: block; padding: 15px 18px; font-size: 15px; } .menu .drop a + a { border-top: 1px solid #ffffff14; }
 
 .crumbs { font-size: 15.5px; color: var(--dim); margin: 22px 0 4px; }
 .crumbs a { color: var(--dim); }
@@ -141,3 +148,4 @@ footer p { margin: 12px auto 0; color: var(--dim); font-size: 16px; }
   td, th { padding: 8px 7px; }
 }
 .hero + main > .cards:first-child { margin-top: 28px; }
+.top details.menu { border: 0; margin: 0; padding: 0; background: none; } .top .menu summary { border: 0; padding: 0; }

@@ -14,13 +14,13 @@
 <link rel="stylesheet" href="../guide.css">
 </head>
 <body>
-<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><a href="../basics/index.html" class="on">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></nav>
+<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html"><span class="gh">Gravehaven</span> guide</a><details class="menu"><summary aria-label="Menu" title="Menu"><i></i></summary><div class="drop"><a href="../basics/index.html" class="on">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../play/">Play</a></div></details></div></nav>
 <main class="wrap">
 <p class="crumbs"><a href="../index.html">Guide</a> › <a href="../basics/index.html">Basics</a></p>
 <h1>Getting started</h1>
 <p class="lede">How to start a world and what to do in your first ten minutes.</p>
 
-<p>Gravehaven runs in the browser on a phone or a computer. There is nothing to install and you do not need an account. <a href="the-story.html">The story</a> says how the adventure begins. This page takes you from the first screen to your first tools, your first campfire and the founding of the town of <a href="../towns/gravehaven.html">Gravehaven</a>.</p>
+<p>Gravehaven runs in the browser on a phone or a computer. There is nothing to install and you do not need an account. This page takes you from the first screen to your first tools, your first campfire and the founding of the town of <a href="../towns/gravehaven.html">Gravehaven</a>.</p>
 
 <h2>Start a world</h2>
 <div class="split">
@@ -33,10 +33,10 @@
 <li>You wake in a clearing in the middle of <a href="../towns/the-forest.html">The Forest</a>. There is no town yet, because founding one is the first thing you do. You carry the starting weapon of your hero, and there is one <a class="it" href="../items/bedroll.html"><img src="../img/icons/bed.png" alt="">bedroll</a> in your bag. The line at the top of the screen always tells you what to do next.</li>
 </ol>
 <div class="note"><p>The next time you open the game on the same device, the main menu has a Continue button. Each world remembers the hero you last played in it, so Continue opens that world as that hero. If you have several saved games, Continue shows a list to choose from. The Play button also shows every world you have played, as the page <a href="saving.html">Saving your world</a> explains.</p></div>
-<p>The main menu also has switches for the music and the sounds. On the website, it shows "Update ready" when a newer version of the game is out. Pressing it loads the new version, and your worlds are kept.</p>
+<p>The main menu also has switches for the music, the sounds and Cool mode. Cool mode draws the game less often and a little softer, so that a phone stays cooler and its battery lasts longer. The same switches are in the Menu while you play. On the website, it shows "Update ready" when a newer version of the game is out. Pressing it loads the new version, and your worlds are kept.</p>
 <p>If you play on a phone, it is worth <a href="home-screen.html">adding the game to your Home Screen</a> before you start a world, so that it opens like an app.</p>
 </div>
-<figure class="phone"><img src="../img/basics/menu.jpg" alt="The main menu, with the buttons Begin, Join a friend and Load from a file, and the switches for music and sounds" width="600" height="731" loading="lazy"><figcaption>The main menu appears after you tap the title screen.</figcaption></figure>
+<figure class="phone"><img src="../img/basics/menu.jpg" alt="The main menu, with the buttons Begin, Join a friend and Load from a file, and the switches for music, sounds and Cool mode" width="600" height="760" loading="lazy"><figcaption>The main menu appears after you tap the title screen.</figcaption></figure>
 </div>
 <div class="shots">
 <figure class="phone"><img src="../img/basics/hero.jpg" alt="The Choose your hero screen, with the four heroes standing side by side, the name box, and what the chosen Ranger can do" width="600" height="1298" loading="lazy"><figcaption>You choose a hero, type a name and press Onward.</figcaption></figure>
@@ -52,7 +52,7 @@
 <li>Make a <a class="it" href="../items/campfire.html"><img src="../img/icons/hearth.png" alt="">campfire</a> on the same Craft page. It takes three timber, four sticks and two flint, and it needs no workbench.</li>
 <li>Choose where the town should stand. Put the campfire on your belt, choose it and tap the ground. The moment the fire is lit, that place is Gravehaven.</li>
 </ol>
-<div class="note"><p>The first fire must be lit in the calm land, which is everything within 40 steps of the clearing. The game also refuses a place that is too close to a ruin or that has too much water around it. Until the town has held its first night, you can still move the fire: hit it, and it goes back into your bag. <a href="../folk/ceckard-dain.html">Ceckard Dain</a> leaves with it and comes again to the next spot.</p></div>
+<div class="note"><p>The first fire must be lit in the calm land, which is everything within 40 steps of the clearing. The game also refuses a place that is too close to a ruin or that has too much water around it. Until the town has held its first night, you can still move the fire: choose an axe, a pick or a shovel on the belt, tap the fire and hold the big button until it goes back into your bag. <a href="../folk/ceckard-dain.html">Ceckard Dain</a> leaves with it and comes again to the next spot.</p></div>
 </div>
 <figure class="phone"><img src="../img/basics/craft.jpg" alt="The Craft page, listing the flint axe, planks, sticks, the workbench, the bedroll and the campfire, with the missing materials in red" width="600" height="1298" loading="lazy"><figcaption>The Craft page shows in red what you are still missing.</figcaption></figure>
 </div>
@@ -105,5 +105,6 @@
 
 </main>
 <footer><div class="wrap"><a class="btn" href="../../play/">Play Gravehaven</a><p>Gravehaven is an original game. All names, art and monsters are its own.</p></div></footer>
+<script>(function () { var m = document.querySelector('.menu'); addEventListener('click', function (e) { if (!m.contains(e.target)) m.open = false; }); addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.firstElementChild.focus(); } }); addEventListener('pageshow', function () { m.open = false; }); })();</script>
 </body>
 </html>
