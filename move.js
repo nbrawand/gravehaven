@@ -11,7 +11,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return; // a test that loads every script without a page
   const G = window.Game; if (!G || !G._ || window.claude) return;
   const cfg = window.MATTBOX_MOVE || {}, HOME = cfg.home || 'https://gravehaven.com/', OLD = cfg.old || 'https://nbrawand.github.io';
-  const SWITCHED = false; // set true on the day the old address starts sending players to the new one
+  const SWITCHED = true; // true since 2027-01-01: the old address sends players and their saves to the new one
   const homeOrigin = new URL(HOME).origin, here = location.origin, PRE = 'mattbox.';
   if (here !== homeOrigin && here !== OLD) return;
   const el = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
