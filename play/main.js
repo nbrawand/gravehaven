@@ -68,7 +68,8 @@ function tune() { // which music belongs where the player is
 setInterval(tune, 400);
 // short tones made on the spot
 let ac = null;
-addEventListener('pointerdown', () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); } catch {} }, true);
+const wakeSound = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); } catch {} };
+['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, wakeSound, { capture: true, passive: true })); /* iPhones start sound only on a finished touch */
 
 // ---- saved worlds: on this device, and in the player's own Claude storage when there is one ----
 let C = null, host = null, link = null, hostPeer = null, lobby = null, db = null, uid = null, tick = 0, joinT = 0, session = null, netDone = false, live = [];
@@ -468,10 +469,15 @@ function onMsg(m) {
   }
 }
 function toll(at, v) { // one stroke of a church bell: a deep hum and its overtones, dying away
-  if (!S.sound || !ac || ac.state !== 'running') return;
+  if (!S.sound) return;
+  const c = snd && snd.ctx && snd.ctx.state === 'running' ? snd.ctx : ac; if (!c) return;
+  if (c.state !== 'running') { const from = performance.now(); c.resume().then(() => { if (c.state === 'running' && performance.now() - from < 4000) strike(c, at, v); }).catch(() => {}); return; } /* asleep: wake it, ring if that is soon */
+  strike(c, at, v);
+}
+function strike(ac, at, v) {
   const t = ac.currentTime + at, out = ac.createGain(); out.gain.value = v; out.connect(ac.destination);
-  [[.5, .5, 3.4], [1, 1, 2.8], [1.2, .55, 2], [1.5, .3, 1.5], [2, .28, 1.1], [2.51, .14, .7], [3.01, .08, .45]].forEach(([r, a, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 294 * r;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a * .22, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); });
+  [[.5, .2, 3.4], [1, 1, 2.8], [1.2, .6, 2.2], [1.5, .45, 1.9], [2, .7, 1.8], [2.51, .35, 1.2], [3.01, .25, .9], [4, .15, .6]].forEach(([r, a, d]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 392 * r;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a * .25, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); });
 }
 function fxHere(e, now) { // the few effects this file reacts to; art.js draws them all
   if (e[0] === 'lvl' && e[1] === S.k) sfx('levelup');

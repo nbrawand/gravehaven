@@ -109,7 +109,8 @@ const Sound = (() => {
     play(name) {
       try {
         const buf = buffers[name];
-        if (!sfxOn || !ac || ac.state !== 'running' || !buf) return false;
+        if (!sfxOn || !ac || !buf) return false;
+        if (ac.state !== 'running') { const from = Date.now(); ac.resume().then(() => { if (ac.state === 'running' && Date.now() - from < 1500) this.play(name); }).catch(() => {}); return true; } /* asleep: wake it, play if that is soon */
         const s = ac.createBufferSource(), g = ac.createGain();
         s.buffer = buf; g.gain.value = SFX_VOL; s.connect(g); g.connect(ac.destination); s.start();
         return true;
@@ -137,6 +138,7 @@ const Sound = (() => {
     get musicOn() { return musicOn; },
     get playing() { return el && live && !el.paused ? cur : null; },
     tracks: Object.keys(MUSIC), effects: Object.keys(SFX),
+    get ctx() { return ac; },   // the unlocked sound context, for sounds the game makes itself
     get _el() { return el; },   // for tests only
   };
 })();
