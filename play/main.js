@@ -939,7 +939,10 @@ function lightReach(it) {
   return { r: Act.A.STEP, l };
 }
 const siegeAt = () => { const a = S.town && !S.realm && S.town.act, g = a && a.sg && a.sg.on ? S.town.towns.get(a.sg.id) : null; return g ? { x: g.x, y: g.y, hp: a.sg.hp } : null; };
-let demo = null, last = performance.now();
+let demo = null, last = performance.now(), drawnAt = 0;
+// Behind the opening screens and behind an open page (bag, map, talk) little moves, so the world is painted 30 times a second there, not 60: phones ran hot.
+// The game itself (step) and the screens still run every frame.
+const calm = () => !playing() || busy();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
@@ -950,7 +953,7 @@ function frame(now) {
     if (!demo || W !== 144) { demo = makeWorld(777); art('reset'); } // and puts the map's size back after an act world
     view = { now, w: demo, t: .6, cam: [CX + Math.cos(now / 23000) * 7, CY + Math.sin(now / 23000) * 7], me: 0, players: [], mobs: [], owls: [], drops: [], target: null, ghost: null };
   }
-  art('draw', ctx, view);
+  if (!calm() || now - drawnAt > 29) { drawnAt = now; art('draw', ctx, view); }
   ui('frame', now);
 }
 function resize() {
