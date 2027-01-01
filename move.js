@@ -8,6 +8,7 @@
 // Both sides check the other's origin. Does nothing inside Claude, on localhost or on any other address.
 // Tests set window.MATTBOX_MOVE = { home, old } before this script. Test: mattbox-tests/move.test.js.
 (() => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return; // a test that loads every script without a page
   const G = window.Game; if (!G || !G._ || window.claude) return;
   const cfg = window.MATTBOX_MOVE || {}, HOME = cfg.home || 'https://gravehaven.com/', OLD = cfg.old || 'https://nbrawand.github.io';
   const SWITCHED = false; // set true on the day the old address starts sending players to the new one
