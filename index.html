@@ -37,35 +37,44 @@
 <style>
   html, body { margin: 0; min-height: 100%; background: #0c0a08; color: #e8dcc0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { font-family: 'Alegreya', Georgia, serif; -webkit-tap-highlight-color: transparent; }
-  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden; background: #0c0a08 url(hero-wide.jpg) center 53% / cover no-repeat; }
-  .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 53%; }
-  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, #0c0a0800 0%, #0c0a0800 52%, #0c0a08b3 68%, #0c0a08f2 86%, #0c0a08 100%); pointer-events: none; }
-  .say { position: relative; z-index: 1; box-sizing: border-box; width: 100%; max-width: 1200px; text-align: center; padding: 0 calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+  /* Laid out like the game's opening screen: the title over the top of the town, the way in at the bottom. */
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; background: #0c0a08 url(hero-wide.jpg) center 68% / cover no-repeat; }
+  .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 68%; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, #0c0a08cc 0%, #0c0a0866 16%, #0c0a0800 30%, #0c0a0800 70%, #0c0a08cc 84%, #0c0a08f2 100%); pointer-events: none; }
+  .top, .say { position: relative; z-index: 1; box-sizing: border-box; width: 100%; max-width: 1200px; text-align: center; }
+  .top { padding: calc(6vh + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left)); }
+  .say { padding: 0 calc(20px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+  .orn { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 auto 10px; color: #c9a24b; font-size: 11px; }
+  .orn::before, .orn::after { content: ''; width: min(120px, 18vw); height: 1px; background: linear-gradient(to right, #c9a24b00, #c9a24b); }
+  .orn::after { transform: scaleX(-1); }
   /* the title as the game's own opening screen writes it (ui.css, .u-title.big h1): keep the two the same */
   h1 { margin: 0; white-space: nowrap; font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: clamp(26px, 11.4vw, 104px); line-height: 1.05; letter-spacing: .1em; padding-left: .1em; color: #e9dcc0; filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 22px #b4272b99); }
   @supports ((-webkit-background-clip: text) or (background-clip: text)) { h1 { background: linear-gradient(#fff3d6 8%, #e2c078 38%, #a36a2c 62%, #5a2f17 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; } }
-  .what { margin: 16px auto 0; max-width: 560px; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.4; color: #cfc3a6; text-shadow: 0 1px 6px #000; }
-  .go { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .what { margin: 0 auto 16px; max-width: 22em; font-size: clamp(16px, 4.4vw, 21px); line-height: 1.35; font-style: italic; color: #d9ccb2; text-shadow: 0 1px 0 #000, 0 0 6px #000; text-wrap: balance; }
+  .go { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
   .go a { box-sizing: border-box; min-width: 210px; min-height: 58px; padding: 14px 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; text-decoration: none; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 20px; letter-spacing: .05em; transition: transform .12s, filter .12s; }
   .go a:hover { filter: brightness(1.12); transform: translateY(-1px); }
   .go a:focus-visible { outline: 3px solid #fff5e2; outline-offset: 3px; }
   .play { background: linear-gradient(#e2bb62, #b98a2f); color: #1b1408; border: 1px solid #f3d893; box-shadow: 0 6px 24px #000a, 0 0 30px #c9a24b44; }
   .how { background: #14110fd9; color: #f0e3c3; border: 1px solid #c9a24b; }
-  .free { margin: 18px 0 0; font-size: 16px; color: #a99d84; }
+  .free { margin: 14px 0 0; font-size: 16px; color: #b9ad92; text-shadow: 0 1px 6px #000; }
   @media (orientation: portrait) {
-    .hero { background-image: url(hero-tall.jpg); background-position: center 36%; }
-    .hero video { object-position: center 36%; }
-    .hero::after { background: linear-gradient(to bottom, #0c0a0800 0%, #0c0a0800 42%, #0c0a08cc 58%, #0c0a08 76%); }
+    .hero { background-image: url(hero-tall.jpg); background-position: center 50%; }
+    .hero video { object-position: center 50%; }
+    .hero::after { background: linear-gradient(to bottom, #0c0a08e6 0%, #0c0a0880 18%, #0c0a0800 32%, #0c0a0800 62%, #0c0a08cc 78%, #0c0a08 100%); }
     .go a { width: 100%; max-width: 340px; }
   }
-  @media (max-height: 520px) and (orientation: landscape) { h1 { font-size: 44px; } .what { display: none; } .go { margin-top: 14px; } .go a { min-height: 50px; padding: 8px 20px; } .say { padding-bottom: calc(16px + env(safe-area-inset-bottom)); } .free { margin-top: 8px; } }
+  @media (max-height: 520px) and (orientation: landscape) { .top { padding-top: calc(10px + env(safe-area-inset-top)); } h1 { font-size: 44px; } .orn, .what { display: none; } .go a { min-height: 50px; padding: 8px 20px; } .say { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .free { margin-top: 6px; } }
 </style>
 </head>
 <body>
 <main class="hero">
   <video id="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-  <div class="say">
+  <div class="top">
+    <div class="orn" aria-hidden="true">&#9670;</div>
     <h1>Gravehaven</h1>
+  </div>
+  <div class="say">
     <p class="what">A dark fantasy action game of fighting, gathering and building, played alone or with friends.</p>
     <div class="go">
       <a class="play" href="play/">Play now</a>
