@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Running a game server · Gravehaven guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How to keep a world open day and night on your own computer, share it with friends, and update it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&amp;family=Cinzel:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+<nav class="top" aria-label="Guide sections"><div class="wrap"><a class="brand" href="../index.html">Gravehaven guide</a><a href="../basics/index.html" class="on">Basics</a><a href="../heroes/index.html">Heroes</a><a href="../items/index.html">Items</a><a href="../monsters/index.html">Monsters</a><a href="../dungeons/index.html">Dungeons</a><a href="../towns/index.html">Towns</a><a href="../folk/index.html">Townsfolk</a><a href="../quests/index.html">Quests</a><a class="play" href="../../">Play</a></div></nav>
+<main class="wrap">
+<p class="crumbs"><a href="../index.html">Guide</a> › <a href="../basics/index.html">Basics</a></p>
+<h1>Running a game server</h1>
+<p class="lede">How to keep a world open day and night on your own computer, share it with friends, and update it.</p>
+
+<p>A game server is a small program that keeps a world open on your computer, even when you are not playing. It has no hero of its own. Your friends join it in the same way they join a friend's phone, which is by opening the normal game page and typing a four-letter code.</p>
+<p>You do not need a server to play together. Opening a world from a phone still works as the page <a href="playing-with-friends.html">Playing with friends</a> describes. A server is useful when your friends want to play while you are away.</p>
+
+<ul>
+<li><a href="#set-up">Set up the server and start a world</a></li>
+<li><a href="#share">Share the world with friends</a></li>
+<li><a href="#update">Update the server</a></li>
+<li><a href="#versions">Understand the version messages</a></li>
+<li><a href="#more-worlds">Add a world or see the ones you have</a></li>
+<li><a href="#stop">Stop the server</a></li>
+<li><a href="#problems">Fix a problem</a></li>
+</ul>
+
+<h2 id="set-up">Set up the server and start a world</h2>
+<p>You need a Mac or a Linux computer that can stay switched on, and you need to be comfortable pasting a few lines into the Terminal app. The install script does not run on Windows.</p>
+<ol class="steps">
+<li>Install <a href="https://nodejs.org">Node</a>, version 20 or newer. It is the free program that runs the server.</li>
+<li>Open Terminal and paste these lines. You can put another name in place of "Our world", with up to 14 letters, numbers and spaces.
+<pre><code>cd ~
+git clone https://github.com/nbrawand/mattbox
+cd mattbox/server
+./install.sh "Our world"</code></pre></li>
+<li>If a Mac offers to install its command line developer tools, accept, wait until they are installed, and paste the lines again.</li>
+<li>Wait until Terminal shows the line "The code is" with four letters after it. Your world is now open, and those letters are its world code.</li>
+</ol>
+<p>From then on the server runs in the background, so you can close Terminal. It starts again by itself when you log in to the Mac, or when a Linux computer starts. The code stays the same.</p>
+<div class="note"><p>On a Mac, keep the mattbox folder in your home folder, where the lines above put it. The server cannot run from Documents, Desktop or Downloads.</p></div>
+
+<h2 id="share">Share the world with friends</h2>
+<p>Send your friends the four letters. If you no longer have them, they are in the file <code>mattbox/server/data/CODE.txt</code>. Each friend then follows these steps, and so do you when you want to play.</p>
+<ol class="steps">
+<li>Open <a href="../../">the game</a>, tap the title screen and press "Join a friend" on the main menu.</li>
+<li>Choose a hero, type a name and press Onward.</li>
+<li>Type the four letters into the box and press Join.</li>
+</ol>
+<p>After the first visit it is quicker, because the world is in the list that opens when you press Play on the main menu.</p>
+<p>You can also send a link that already holds the code. Put a # sign and your four letters after the game's address, as in <code>https://gravehaven.com/#CODE</code>, with your own letters in place of CODE.</p>
+<ul>
+<li>Up to eight players can be in one world at the same time.</li>
+<li>Anyone who has the code can join, so share it only with people you want in your world.</li>
+<li>A world with nobody in it stands still. Night does not fall and nothing attacks the town until someone joins.</li>
+<li>Your friends can play only while your computer is on, awake and connected to the internet. The server keeps a Mac from going to sleep by itself, but closing the lid still puts it to sleep.</li>
+</ul>
+
+<h2 id="update">Update the server</h2>
+<p>The server does not update itself. When players see "Update ready" on the main menu, a newer version of the game is out, and pressing it updates only their own phone. The server keeps the older rules until you update it. Open Terminal on the computer that runs the server and paste these lines.</p>
+<pre><code>cd ~/mattbox/server
+git pull
+./install.sh "Our world"</code></pre>
+<p>Use the same world name that you chose when you set the server up, because a different name makes a second world. Your worlds and their codes stay as they were. Anyone who is playing is dropped for a few seconds and is then let back in.</p>
+
+<h2 id="versions">When versions do not match</h2>
+<p>The game compares versions whenever someone joins a world, whether the world is on a server or on a friend's phone. If the difference is safe, it shows a short notice and everyone can play. If the difference is not safe, the player is not let in, and the message on the main menu says who needs to update.</p>
+<h3>You can still play</h3>
+<p>These notices appear over the game for about ten seconds after you join. Updating can wait until you have finished playing.</p>
+<div class="scroll"><table>
+<tr><th>What the notice says</th><th>Who can update</th></tr>
+<tr><td>"Your game is an older version. You can still play."</td><td>You can press "Update ready" on the main menu.</td></tr>
+<tr><td>"This server is an older version. You can still play."</td><td>The person who runs the server can <a href="../basics/game-server.html#update">update the server</a>.</td></tr>
+<tr><td>"Ben's game is an older version. You can still play." The notice shows your own host's name.</td><td>The host can press "Update ready" on their main menu.</td></tr>
+</table></div>
+<h3>Someone must update first</h3>
+<p>These messages appear on the main menu, and you can join once the update is done.</p>
+<div class="scroll"><table>
+<tr><th>What the message says</th><th>Who must update</th></tr>
+<tr><td>"Your game is too old for this world." or "This world needs the newest version."</td><td>You need to press "Update ready" on the main menu and join again. If it is not there, reload the page.</td></tr>
+<tr><td>"This server is too old for your version."</td><td>The person who runs the server needs to <a href="../basics/game-server.html#update">update the server</a>.</td></tr>
+<tr><td>"Ben's game is too old for your version."</td><td>The host needs to press "Update ready" on their main menu.</td></tr>
+</table></div>
+<p>If you host from a phone, you also see a short notice when the friend who joins has a different version.</p>
+<p>If you run the server, its log also notes each mismatch, with the command that updates it. On a Mac the log is the file <code>mattbox/server/data/server.log</code>. On most Linux computers, the command <code>journalctl -u mattbox</code> shows it.</p>
+
+<h2 id="more-worlds">Add a world or see the ones you have</h2>
+<p>To add a world, run the install script again with a new name. The new world gets its own code, and the earlier worlds stay open under theirs.</p>
+<pre><code>cd ~/mattbox/server
+./install.sh "Second world"</code></pre>
+<p>To see every world on the server with its code and the time it was last played, use this command in the same folder.</p>
+<pre><code>./worlds.sh</code></pre>
+<p>The worlds are saved as files in the folder <code>mattbox/server/data</code>. Copy that folder to another disk now and then if a world matters to you. A world that began on a phone cannot be moved to the server yet.</p>
+
+<h2 id="stop">Stop the server</h2>
+<p>These lines stop the server and keep it from starting again. The worlds stay saved, and running the install script again opens them with the same codes.</p>
+<pre><code>cd ~/mattbox/server
+./uninstall.sh</code></pre>
+
+<h2 id="problems">Fix a problem</h2>
+<h3>A friend sees "No open world has the code"</h3>
+<p>Check the four letters first. Then make sure that the computer with the server is on, awake and online. If it is, run the install script again with the same world name, which restarts the server.</p>
+<h3>The code is right, but a friend cannot connect</h3>
+<p>The phone and the server talk to each other directly, and some strict networks, such as those in offices and schools, do not allow this. Ask your friend to try mobile data or another Wi-Fi network.</p>
+<h3>Terminal says to install Node first</h3>
+<p>Install Node from <a href="https://nodejs.org">nodejs.org</a>, open a new Terminal window and run the install script again.</p>
+<h3>Terminal says it has not got through to the matchmaking server yet</h3>
+<p>The server uses a free public service called PeerJS to find your friends' phones, and it could not reach that service. Check your internet connection. The server keeps trying by itself, and the code appears in <code>data/CODE.txt</code> once it gets through. That service sees the internet addresses of the players.</p>
+
+</main>
+<footer><div class="wrap"><a class="btn" href="../../">Play Gravehaven</a><p>Gravehaven is an original game. All names, art and monsters are its own.</p></div></footer>
+</body>
+</html>
