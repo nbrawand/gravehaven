@@ -68,12 +68,6 @@ function tune() { // which music belongs where the player is
 setInterval(tune, 400);
 // short tones made on the spot
 let ac = null;
-function beep(f, d = .08, type = 'triangle', v = .1, to = f) {
-  if (!S.sound || !ac || ac.state !== 'running') return;
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(); o.stop(t + d);
-}
 addEventListener('pointerdown', () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); } catch {} }, true);
 
 // ---- saved worlds: on this device, and in the player's own Claude storage when there is one ----
@@ -409,7 +403,7 @@ function onMsg(m) {
       C.mobs.clear(); C.owls.clear(); C.drops.clear(); for (const q of [...C.ents.keys()]) if (q !== S.k) { C.ents.delete(q); delete S.pos[q]; }
       act.tile = -1; S.boss = null; if (S.chest) { S.chest = null; S.rev.chest++; ui('close', 'chest'); }
       art('reset'); C.w = S.w = fw || C.top; S.realm = fw ? { d, k, name: Dungeon.floorName(d, k) } : null; S.rev.who++;
-      if (fw) toast(S.realm.name); beep(fw ? 180 : 420, .4, 'sine', .07, fw ? 90 : 640);
+      if (fw) toast(S.realm.name);
       break; }
     case 'where': { // who is where: dungeon (-1 for the open land) and floor
       const o = {}; for (const a of Array.isArray(m.l) ? m.l.slice(0, 8) : []) if (Array.isArray(a)) o[a[0] | 0] = [Number.isInteger(a[1]) ? a[1] : -1, a[2] | 0];
@@ -448,19 +442,19 @@ function onMsg(m) {
     case 'say': if (typeof m.m === 'string') { questPaid(m); chat(m.k | 0, m.m.replace(/\p{C}/gu, '').slice(0, 80)); } break;
     case 'vit': {
       S.hp = Math.max(0, num(m.hp)); S.mp = Math.max(0, num(m.mp)); const d = !!m.dead;
-      if (d && !S.dead) { S.riseAt = now + DEATH.wait; act.tile = -1; sfx('fall') || beep(200, .5, 'sawtooth', .1, 50); if (S.chest) { S.chest = null; S.rev.chest++; ui('close', 'chest'); } }
+      if (d && !S.dead) { S.riseAt = now + DEATH.wait; act.tile = -1; sfx('fall'); if (S.chest) { S.chest = null; S.rev.chest++; ui('close', 'chest'); } }
       S.dead = d; break; }
-    case 'ouch': if (sel && sel.k !== 'm' && nearestMob(CLASSES[S.cls].range + 1.5)) sel = null; artText(C.x, C.y, '-' + (m.n | 0), '#ff5a4a'); beep(130, .12, 'sawtooth', .07, 70); break;
+    case 'ouch': if (sel && sel.k !== 'm' && nearestMob(CLASSES[S.cls].range + 1.5)) sel = null; artText(C.x, C.y, '-' + (m.n | 0), '#ff5a4a'); break;
     case 'got': {
       const x = num(m.x) / 32, y = num(m.y) / 32, named = typeof m.name === 'string' ? m.name.replace(/\p{C}/gu, '').slice(0, 40) : '';
       (Array.isArray(m.l) ? m.l : []).slice(0, 6).forEach(d => { const it = Array.isArray(d) && ITEMS[d[0]]; if (it) artText(x, y, named || `+${d[1] | 0} ${it.name}`, (window.QCOL || [])[clamp(m.q | 0, 0, 3)] || '#e8dcc0'); });
-      beep(620, .06, 'triangle', .07, 930); break; }
-    case 'made': { const it = ITEMS[m.id]; if (it && it.coin) { toast(`${m.n | 0} ${it.name.toLowerCase()} in your pouch.`); beep(700, .08, 'triangle', .06, 1050); break; } toast('Made ' + (typeof m.name === 'string' && m.name ? m.name.slice(0, 40) : ((m.n | 0) > 1 ? (m.n | 0) + ' × ' : '') + (it ? it.name : 'something'))); beep(440, .09, 'triangle', .07, 660); break; }
-    case 'put': beep(190, .05, 'square', .04); break;
+      break; }
+    case 'made': { const it = ITEMS[m.id]; if (it && it.coin) { toast(`${m.n | 0} ${it.name.toLowerCase()} in your pouch.`); break; } toast('Made ' + (typeof m.name === 'string' && m.name ? m.name.slice(0, 40) : ((m.n | 0) > 1 ? (m.n | 0) + ' × ' : '') + (it ? it.name : 'something'))); break; }
+    case 'put': break;
     case 'duel': { // from: who asks you. with: who you are fighting
       const k = m.k | 0;
-      if (m.s === 'ask' && k) { S.duel = { from: k, with: 0 }; beep(520, .2, 'triangle', .08, 390); }
-      else if (m.s === 'on' && k) { S.duel = { from: 0, with: k }; const w = S.who.find(a => a[0] === k); toast(`The duel with ${w ? w[1] : 'your friend'} begins. Nobody dies in a duel.`); beep(390, .3, 'sawtooth', .07, 780); }
+      if (m.s === 'ask' && k) { S.duel = { from: k, with: 0 }; }
+      else if (m.s === 'on' && k) { S.duel = { from: 0, with: k }; const w = S.who.find(a => a[0] === k); toast(`The duel with ${w ? w[1] : 'your friend'} begins. Nobody dies in a duel.`); }
       else S.duel = null;
       break; }
     case 'msg': if (typeof m.m === 'string') toast(m.m.slice(0, 120)); break;
@@ -473,7 +467,6 @@ function onMsg(m) {
     case 'fx': for (const e of Array.isArray(m.l) ? m.l.slice(0, 40) : []) if (Array.isArray(e) && typeof e[0] === 'string') { fxHere(e, now); art('fx', e); } break;
   }
 }
-let tickAt = 0;
 function toll(at, v) { // one stroke of a church bell: a deep hum and its overtones, dying away
   if (!S.sound || !ac || ac.state !== 'running') return;
   const t = ac.currentTime + at, out = ac.createGain(); out.gain.value = v; out.connect(ac.destination);
@@ -481,11 +474,8 @@ function toll(at, v) { // one stroke of a church bell: a deep hum and its overto
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a * .22, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); });
 }
 function fxHere(e, now) { // the few effects this file reacts to; art.js draws them all
-  if (e[0] === 'lvl' && e[1] === S.k && !sfx('levelup')) [392, 494, 587, 784].forEach((f, n) => setTimeout(beep, n * 90, f, .16, 'triangle', .09));
+  if (e[0] === 'lvl' && e[1] === S.k) sfx('levelup');
   else if (e[0] === 'sw') { const q = C.ents.get(e[1]), a = num(e[2]) / 100; if (e[1] === S.k) { if (Number.isFinite(a)) C.a = a; } else if (q) q.ta = a; } // my own: face where the aim help sent it
-  else if (e[0] === 'dn' && now - tickAt > 70) { tickAt = now; beep(e[4] ? 300 : 210, .05, 'square', .035, 120); }
-  else if (e[0] === 'die') beep(160, .18, 'sawtooth', .05, 40);
-  else if (e[0] === 'rise') beep(880, .25, 'sine', .05, 440);
   else if (e[0] === 'bell') { const d = Math.hypot(num(e[1]) / 32 - C.x, num(e[2]) / 32 - C.y), v = d < 14 ? 1 : d < 60 ? .55 : .3; toll(0, v); toll(1.5, v); } // a church bell is rung: two strokes, fainter from far off
 }
 // what the host says about everyone, ten times a second
@@ -631,7 +621,7 @@ function aim() { // where an attack goes when nothing says otherwise
 }
 function tryAtk(a) {
   const now = performance.now(); if (now < S.cd[0] || now < C.gcd) return;
-  S.cdLen[0] = S.c.atk * 1000; S.cd[0] = now + S.cdLen[0]; C.a = a; C.atkAt = now; send({ t: 'atk', s: 0, a: +a.toFixed(2) }); beep(520, .04, 'triangle', .03, 260);
+  S.cdLen[0] = S.c.atk * 1000; S.cd[0] = now + S.cdLen[0]; C.a = a; C.atkAt = now; send({ t: 'atk', s: 0, a: +a.toFixed(2) });
 }
 function cast(s) {
   if (!playing() || S.dead) return;
@@ -643,7 +633,7 @@ function cast(s) {
   if (now < S.cd[s] || now < C.gcd) return;
   if (S.mp < sk.mp) return toast('Not enough mana.');
   const a = aim(); S.cdLen[s] = sk.cd * 1000; S.cd[s] = now + S.cdLen[s]; C.gcd = now + 250; C.a = a; C.atkAt = now; act.tile = -1;
-  send({ t: 'atk', s, a: +a.toFixed(2) }); beep(330, .14, 'sine', .06, 660);
+  send({ t: 'atk', s, a: +a.toFixed(2) });
 }
 function castTree(s, now) { // a skill button with the trees: the skill is whatever the player put on that button (S.bar)
   const i = S.bar[s - 1], sk = Skills.TREES[S.cls].skills[i];
@@ -653,7 +643,7 @@ function castTree(s, now) { // a skill button with the trees: the skill is whate
   if (S.mp < sk.mp) return toast('Not enough mana.');
   const a = sk.move ? (C.moving && Number.isFinite(C.mva) ? C.mva : C.a) : aim(); // a skill that moves the hero goes the way they walk, not at the nearest monster
   S.cdLen[s] = sk.cd * 1000; S.cd[s] = now + S.cdLen[s]; cdBy[i] = [S.cd[s], S.cdLen[s]]; C.gcd = now + 250; C.a = a; C.atkAt = now; act.tile = -1;
-  send({ t: 'atk', s, a: +a.toFixed(2) }); beep(330, .14, 'sine', .06, 660);
+  send({ t: 'atk', s, a: +a.toFixed(2) });
 }
 // gathering: stand by a thing and keep a finger or the mouse button held on it for as long as it takes
 function startWork(i) { if (act.tile !== i) { act.tile = i; act.prog = 0; act.wait = 0; } act.done = false; }
@@ -674,8 +664,7 @@ function work(dt, now, held) {
   if (!pl.time || (act.done && now >= act.wait)) { act.tile = -1; return null; }
   const [tx, ty] = tileXY(i); C.a = angTo(tx, ty); C.atkAt = now;
   if (now >= act.wait && !act.done) {
-    if ((act.prog += dt) >= pl.time) { send({ t: 'hit', i }); act.wait = now + 800; act.prog = 0; act.done = true; beep(150, .07, 'square', .05, 90); }
-    else if (Math.floor(act.prog / .35) !== Math.floor((act.prog - dt) / .35)) beep(240, .04, 'square', .03, 160);
+    if ((act.prog += dt) >= pl.time) { send({ t: 'hit', i }); act.wait = now + 800; act.prog = 0; act.done = true; }
   }
   return { i, prog: act.done ? 1 : clamp(act.prog / pl.time, 0, 1) };
 }
@@ -684,8 +673,8 @@ const vigil = i => !!(S.town && !S.realm && C.w.o[i] === O.LANTERN && S.town.fir
 const churchBell = i => { const o = C.w.o[i]; if (o !== 60 && o !== 61) return null; let c = i; if (o === 61) { c = -1; const x = i % W, y = Math.floor(i / W); for (let dy = -1; dy <= 1 && c < 0; dy++) for (let dx = -1; dx <= 1; dx++) { const j = at(x + dx, y + dy); if (x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < H && C.w.o[j] === 60) { c = j; break; } } if (c < 0) return null; }
   const a = S.town && !S.realm && S.town.act, l = a && a.v2 ? a.towns : []; return { c, t: l.find(t => t.rb === c) || null, known: l.some(t => t.rb !== undefined) }; };
 const usableAt = i => { const k = churchBell(i); return k ? !!k.t || !k.known : USABLE.has(C.w.o[i]) || vigil(i); }; // a church is only there to ring its bell
-function talk(n) { if (n) { send({ t: 'talk', n: n.id }); beep(360, .06, 'triangle', .05, 480); } }
-function sendUse(i) { const k = churchBell(i); if (k && k.t) { send({ t: 'abell', id: k.t.id }); return; } if (C.w.o[i] === O.CHEST) C.chestAt = performance.now(); send({ t: 'use', i }); beep(300, .05, 'triangle', .05, 380); }
+function talk(n) { if (n) { send({ t: 'talk', n: n.id }); } }
+function sendUse(i) { const k = churchBell(i); if (k && k.t) { send({ t: 'abell', id: k.t.id }); return; } if (C.w.o[i] === O.CHEST) C.chestAt = performance.now(); send({ t: 'use', i }); }
 function placeTile() { // where the held thing would go
   const it = heldItem(); if (!it || !(it.place || it.floor !== undefined)) return -1;
   const i = ptr.mouse && C.hov >= 0 && reach(C.hov) ? C.hov : frontTile(!!(it.place && OBJ[it.place].solid));
@@ -710,7 +699,7 @@ function useAt(i) { // right click on one tile
 const WORK = { axe: 'Chop', pick: 'Mine', shovel: 'Dig' };
 const canSel = i => i >= 0 && (usableAt(i) || (!!C.w.o[i] && !!OBJ[C.w.o[i]] && OBJ[C.w.o[i]].hard !== Infinity)); // things, not bare ground: a shovel digs as before
 const DOORS = o => o === O.DOOR || o === O.DOOROPEN;
-const choose = s => { sel = s; s.w = C.w; if (s.k === 't') s.o = C.w.o[s.i]; act.tile = -1; beep(660, .03, 'triangle', .025, 880); };
+const choose = s => { sel = s; s.w = C.w; if (s.k === 't') s.o = C.w.o[s.i]; act.tile = -1; };
 const selMob = () => sel && sel.k === 'm' ? C.mobs.get(sel.id) || null : null;
 const selFolk = () => sel && sel.k === 'n' && S.town && !S.realm ? S.town.near.find(q => q.id === sel.id) || null : null;
 const selXY = () => { if (!sel) return null; if (sel.k === 't') return tileXY(sel.i); const e = sel.k === 'm' ? selMob() : selFolk(); return e ? [e.x, e.y] : null; };
@@ -1013,7 +1002,7 @@ window.Game = {
   S,
   call(id, w) { // a town's strike (w 0) or squad (w 1): the strike falls on the nearest monster, or a little way ahead
     if (!playing() || S.dead) return; const m = w ? null : nearestMob(10), x = m ? m.x : C.x + Math.cos(C.a) * 4, y = m ? m.y : C.y + Math.sin(C.a) * 4;
-    send({ t: 'acall', id, w: w ? 1 : 0, x, y }); beep(196, .5, 'sawtooth', .06, 294);
+    send({ t: 'acall', id, w: w ? 1 : 0, x, y });
   },
   op(m) { if (!playing() || !m || typeof m !== 'object') return; if (m.t === 'close' && S.chest) { S.chest = null; S.rev.chest++; } send(m); },
   profile(p) {
