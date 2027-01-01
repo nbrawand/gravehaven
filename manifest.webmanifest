@@ -1,0 +1,15 @@
+{
+  "name": "Gravehaven",
+  "short_name": "Gravehaven",
+  "description": "A dark fantasy action game to play alone or with friends.",
+  "start_url": "/play/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0a08",
+  "theme_color": "#0c0a08",
+  "icons": [
+    { "src": "/play/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/play/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

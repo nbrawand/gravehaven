@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="mattbox-build" content="78c88d83ad">
+<title>Gravehaven</title>
+<meta name="application-name" content="Gravehaven">
+<meta name="apple-mobile-web-app-title" content="Gravehaven">
+<meta name="claude:search" content="Gravehaven is a dark fantasy action game seen from above at an angle, played alone or with friends on phones and computers. You pick one of four heroes (Oathguard, Mender, Arcanist or Ranger), gather wood, stone and ore, craft tools, chests and gear, build a homestead that grows into a town with merchants and quests, delve into three dungeons, and fight monsters for loot and levels. It mixes an action role-playing game with a survival crafting and building game, in a gloomy gothic style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { touch-action: manipulation; } /* no double-tap zoom anywhere; ui.css narrows this where it needs to */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0a08; color: #e8dcc0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select { -webkit-user-select: text; user-select: text; }
+  body { font-family: 'Alegreya', Georgia, serif; -webkit-tap-highlight-color: transparent; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #ui { position: fixed; inset: 0; pointer-events: none; }
+  #share-at { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: calc(env(safe-area-inset-right) + 6px); width: 1px; height: 1px; pointer-events: none; }
+</style>
+<link rel="stylesheet" href="ui.css?v=f8c38e3ebb">
+</head>
+<body>
+<canvas id="c" aria-label="The game world"></canvas>
+<div id="ui"></div>
+<div id="share-at"></div>
+<script>window.MATTBOX_VERSION = "78c88d83ad";</script>
+<script src="peerjs.min.js?v=ad5d8870d1"></script>
+<script>window.MATTBOX_RULES = "d1739840e1";</script>
+<script src="artdata.js?v=9ae36b9b25"></script>
+<script src="skills.js?v=cd697923ed"></script>
+<script src="game.js?v=102800efdd"></script>
+<script src="dungeon.js?v=39a7fb0493"></script>
+<script src="realm.js?v=d7d06d07f8"></script>
+<script src="dg.js?v=f46b133b74"></script>
+<script src="town-data.js?v=8e905fdf53"></script>
+<script src="town.js?v=3de8e5d8ad"></script>
+<script src="town-client.js?v=1704907c11"></script>
+<script src="founding.js?v=6db427ce79"></script>
+<script src="act.js?v=f9fa1beea2"></script>
+<script src="art.js?v=1d7dbd95fc"></script>
+<script src="ui.js?v=13e4c88df1"></script>
+<script src="net.js?v=8721a1af89"></script>
+<script src="audio.js?v=4de60b251f"></script>
+<script src="server-link.js?v=2ecc46c8be"></script>
+<script src="main.js?v=89f1c56da0"></script>
+<script data-site src="move.js?v=c8af4c88dd"></script>
+</body>
+</html>

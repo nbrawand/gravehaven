@@ -2,50 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="mattbox-build" content="78c88d83ad">
+<script>
+// The game lives at /play/. Links made before it moved there still arrive here: a friend's join link (#CODE), the
+// hand-over of saved worlds from the old address (#bring), the reload after "Update ready" (?v=...), and copies on a
+// phone's Home Screen. Those go straight to the game, with everything after the address kept. Same address, same saves.
+(function () {
+  try {
+    var h = location.hash, s = location.search;
+    var app = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (/^#[A-Za-z]{4}$/.test(h) || h === '#bring' || /^\?v=/.test(s) || app) location.replace('play/' + s + h);
+  } catch (e) {}
+})();
+</script>
 <title>Gravehaven</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gravehaven is a dark fantasy action game to play with friends, free in your browser on phone or computer. Light a fire, build a town around it, and hold it when the dead come.">
+<meta name="theme-color" content="#0c0a08">
 <meta name="application-name" content="Gravehaven">
 <meta name="apple-mobile-web-app-title" content="Gravehaven">
-<meta name="claude:search" content="Gravehaven is a dark fantasy action game seen from above at an angle, played alone or with friends on phones and computers. You pick one of four heroes (Oathguard, Mender, Arcanist or Ranger), gather wood, stone and ore, craft tools, chests and gear, build a homestead that grows into a town with merchants and quests, delve into three dungeons, and fight monsters for loot and levels. It mixes an action role-playing game with a survival crafting and building game, in a gloomy gothic style.">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- A copy on a phone's Home Screen made from this page opens the game (start_url in the manifest), never this page. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="play/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="play/icon-32.png">
+<link rel="apple-touch-icon" href="play/apple-touch-icon.png">
+<meta property="og:title" content="Gravehaven">
+<meta property="og:description" content="Light a fire. Build a town around it. Hold it when the dead come. Play free with friends in your browser.">
+<meta property="og:image" content="https://gravehaven.com/hero-wide.jpg">
+<meta property="og:url" content="https://gravehaven.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <style>
-  * { touch-action: manipulation; } /* no double-tap zoom anywhere; ui.css narrows this where it needs to */
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0a08; color: #e8dcc0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  input, textarea, select { -webkit-user-select: text; user-select: text; }
+  html, body { margin: 0; min-height: 100%; background: #0c0a08; color: #e8dcc0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { font-family: 'Alegreya', Georgia, serif; -webkit-tap-highlight-color: transparent; }
-  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  #ui { position: fixed; inset: 0; pointer-events: none; }
-  #share-at { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: calc(env(safe-area-inset-right) + 6px); width: 1px; height: 1px; pointer-events: none; }
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden; background: #0c0a08 url(hero-wide.jpg) center top / cover no-repeat; }
+  .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, #0c0a0800 0%, #0c0a0800 30%, #0c0a08b3 58%, #0c0a08f2 82%, #0c0a08 100%); pointer-events: none; }
+  .say { position: relative; z-index: 1; box-sizing: border-box; width: 100%; max-width: 760px; text-align: center; padding: 0 calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+  h1 { margin: 0; font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: clamp(40px, 9vw, 92px); line-height: 1; letter-spacing: .04em; color: #e9c877; text-shadow: 0 2px 0 #3a2a10, 0 0 28px #000, 0 0 60px #c9a24b55; }
+  .pitch { margin: 18px auto 0; font-size: clamp(21px, 3.4vw, 30px); line-height: 1.25; font-weight: 500; color: #fff5e2; text-shadow: 0 1px 8px #000; }
+  .what { margin: 10px auto 0; max-width: 560px; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.4; color: #cfc3a6; text-shadow: 0 1px 6px #000; }
+  .go { margin-top: 26px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .go a { box-sizing: border-box; min-width: 210px; min-height: 58px; padding: 14px 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; text-decoration: none; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 20px; letter-spacing: .05em; transition: transform .12s, filter .12s; }
+  .go a:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .go a:focus-visible { outline: 3px solid #fff5e2; outline-offset: 3px; }
+  .play { background: linear-gradient(#e2bb62, #b98a2f); color: #1b1408; border: 1px solid #f3d893; box-shadow: 0 6px 24px #000a, 0 0 30px #c9a24b44; }
+  .how { background: #14110fd9; color: #f0e3c3; border: 1px solid #c9a24b; }
+  .free { margin: 18px 0 0; font-size: 16px; color: #a99d84; }
+  @media (orientation: portrait) {
+    .hero { background-image: url(hero-tall.jpg); }
+    .hero::after { background: linear-gradient(to bottom, #0c0a0800 0%, #0c0a0800 34%, #0c0a08cc 52%, #0c0a08 72%); }
+    .go a { width: 100%; max-width: 340px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) { h1 { font-size: 44px; } .pitch { margin-top: 8px; font-size: 20px; } .what { display: none; } .go { margin-top: 14px; } .go a { min-height: 50px; padding: 8px 20px; } .say { padding-bottom: calc(16px + env(safe-area-inset-bottom)); } .free { margin-top: 8px; } }
 </style>
-<link rel="stylesheet" href="ui.css?v=f8c38e3ebb">
 </head>
 <body>
-<canvas id="c" aria-label="The game world"></canvas>
-<div id="ui"></div>
-<div id="share-at"></div>
-<script>window.MATTBOX_VERSION = "78c88d83ad";</script>
-<script src="peerjs.min.js?v=ad5d8870d1"></script>
-<script>window.MATTBOX_RULES = "d1739840e1";</script>
-<script src="artdata.js?v=9ae36b9b25"></script>
-<script src="skills.js?v=cd697923ed"></script>
-<script src="game.js?v=102800efdd"></script>
-<script src="dungeon.js?v=39a7fb0493"></script>
-<script src="realm.js?v=d7d06d07f8"></script>
-<script src="dg.js?v=f46b133b74"></script>
-<script src="town-data.js?v=8e905fdf53"></script>
-<script src="town.js?v=3de8e5d8ad"></script>
-<script src="town-client.js?v=1704907c11"></script>
-<script src="founding.js?v=6db427ce79"></script>
-<script src="act.js?v=f9fa1beea2"></script>
-<script src="art.js?v=1d7dbd95fc"></script>
-<script src="ui.js?v=13e4c88df1"></script>
-<script src="net.js?v=8721a1af89"></script>
-<script src="audio.js?v=4de60b251f"></script>
-<script src="server-link.js?v=2ecc46c8be"></script>
-<script src="main.js?v=89f1c56da0"></script>
-<script data-site src="move.js?v=c8af4c88dd"></script>
+<main class="hero">
+  <video id="film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="say">
+    <h1>Gravehaven</h1>
+    <p class="pitch">Light a fire. Build a town around it. Hold it when the dead come.</p>
+    <p class="what">A dark fantasy action game of fighting, gathering and building, played alone or with friends.</p>
+    <div class="go">
+      <a class="play" href="play/">Play now</a>
+      <a class="how" href="guide/">How to play</a>
+    </div>
+    <p class="free">Free in your browser, on phone or computer. No download and no account.</p>
+  </div>
+</main>
+<script>
+// The moving picture: filmed in the real game. A still of it is the background, so the page looks right before the film
+// arrives, where films may not start by themselves, and for people who ask their device for less motion.
+(function () {
+  var v = document.getElementById('film');
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.remove(); return; }
+    var tall = matchMedia('(orientation: portrait)');
+    var set = function () { var src = tall.matches ? 'hero-tall.mp4' : 'hero-wide.mp4'; if (v.getAttribute('src') === src) return; v.src = src; var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    set(); if (tall.addEventListener) tall.addEventListener('change', set);
+  } catch (e) { v.remove(); }
+})();
+</script>
 </body>
 </html>
