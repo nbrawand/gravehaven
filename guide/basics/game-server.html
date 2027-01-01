@@ -46,10 +46,10 @@ cd gravehaven/server
 <li>Wait until Terminal shows the line "The code is" with four letters after it. Your world is now open, and those letters are its world code.</li>
 </ol>
 <p>From then on the server runs in the background, so you can close Terminal. It starts again by itself when you log in to the Mac, or when a Linux computer starts. The code stays the same.</p>
-<div class="note"><p>On a Mac, keep the mattbox folder in your home folder, where the lines above put it. The server cannot run from Documents, Desktop or Downloads.</p></div>
+<div class="note"><p>On a Mac, keep the gravehaven folder in your home folder, where the lines above put it. The server cannot run from Documents, Desktop or Downloads.</p></div>
 
 <h2 id="share">Share the world with friends</h2>
-<p>Send your friends the four letters. If you no longer have them, they are in the file <code>mattbox/server/data/CODE.txt</code>. Each friend then follows these steps, and so do you when you want to play.</p>
+<p>Send your friends the four letters. If you no longer have them, they are in the file <code>gravehaven/server/data/CODE.txt</code>. Each friend then follows these steps, and so do you when you want to play.</p>
 <ol class="steps">
 <li>Open <a href="../../play/">the game</a>, tap the title screen and press "Join a friend" on the main menu.</li>
 <li>Choose a hero, type a name and press Onward.</li>
@@ -66,7 +66,7 @@ cd gravehaven/server
 
 <h2 id="update">Update the server</h2>
 <p>The server does not update itself. When players see "Update ready" on the main menu, a newer version of the game is out, and pressing it updates only their own phone. The server keeps the older rules until you update it. Open Terminal on the computer that runs the server and paste these lines.</p>
-<pre><code>cd ~/mattbox/server
+<pre><code>cd ~/gravehaven/server
 git pull
 ./install.sh "Our world"</code></pre>
 <p>Use the same world name that you chose when you set the server up, because a different name makes a second world. Your worlds and their codes stay as they were. Anyone who is playing is dropped for a few seconds and is then let back in.</p>
@@ -90,19 +90,19 @@ git pull
 <tr><td>"Ben's game is too old for your version."</td><td>The host needs to press "Update ready" on their main menu.</td></tr>
 </table></div>
 <p>If you host from a phone, you also see a short notice when the friend who joins has a different version.</p>
-<p>If you run the server, its log also notes each mismatch, with the command that updates it. On a Mac the log is the file <code>mattbox/server/data/server.log</code>. On most Linux computers, the command <code>journalctl -u mattbox</code> shows it.</p>
+<p>If you run the server, its log also notes each mismatch, with the command that updates it. On a Mac the log is the file <code>gravehaven/server/data/server.log</code>. On most Linux computers, the command <code>journalctl -u mattbox</code> shows it.</p>
 
 <h2 id="more-worlds">Add a world or see the ones you have</h2>
 <p>To add a world, run the install script again with a new name. The new world gets its own code, and the earlier worlds stay open under theirs.</p>
-<pre><code>cd ~/mattbox/server
+<pre><code>cd ~/gravehaven/server
 ./install.sh "Second world"</code></pre>
 <p>To see every world on the server with its code and the time it was last played, use this command in the same folder.</p>
 <pre><code>./worlds.sh</code></pre>
-<p>The worlds are saved as files in the folder <code>mattbox/server/data</code>. Copy that folder to another disk now and then if a world matters to you. A world that began on a phone cannot be moved to the server yet.</p>
+<p>The worlds are saved as files in the folder <code>gravehaven/server/data</code>. Copy that folder to another disk now and then if a world matters to you. A world that began on a phone cannot be moved to the server yet.</p>
 
 <h2 id="stop">Stop the server</h2>
 <p>These lines stop the server and keep it from starting again. The worlds stay saved, and running the install script again opens them with the same codes.</p>
-<pre><code>cd ~/mattbox/server
+<pre><code>cd ~/gravehaven/server
 ./uninstall.sh</code></pre>
 
 <h2 id="problems">Fix a problem</h2>
