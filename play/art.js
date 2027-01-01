@@ -745,25 +745,35 @@ function chunkTiles(X0, Y0, s) { // every tile whose picture can reach into the 
   for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) { if ((u + v) & 1) continue; const x = (u + v) / 2, y = (v - u) / 2; if (x >= 0 && y >= 0 && x < W && y < H) t.push(y * W + x); }
   return Int32Array.from(t).sort();
 }
-function groundChunks(g, w) {
+// Where ground fills every square on the screen, the plain background under it is not painted at all: bg is painted here only when some square has a gap (a dungeon's void, the map's edge).
+function chunkWhole(X0, Y0, s) { // true when no tile that reaches into the square lies off the map
+  const u0 = Math.ceil((X0 - 36 * U) / (32 * U)), u1 = Math.floor((X0 + s + 36 * U) / (32 * U)), v0 = Math.ceil((Y0 - 36 * U) / (16 * U)), v1 = Math.floor((Y0 + s + 4 * U) / (16 * U));
+  for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) { if ((u + v) & 1) continue; const x = (u + v) / 2, y = (v - u) / 2; if (x < 0 || y < 0 || x >= W || y >= H) return false; }
+  return true;
+}
+function groundChunks(g, w, bg) {
   const s = GC.s; if (GC.w !== w || GC.u !== U || GC.th !== THEME) { for (const [, c] of GC.map) if (c.cv) GC.pool.push(c.cv); GC.map.clear(); GC.w = w; GC.u = U; GC.th = THEME; }
-  const R = regOf(), cx0 = Math.floor(-OX / s), cx1 = Math.floor((CW - 1 - OX) / s), cy0 = Math.floor(-OY / s), cy1 = Math.floor((CH - 1 - OY) / s), keep = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 6, G = w.g; GC.tick++;
+  const R = regOf(), cx0 = Math.floor(-OX / s), cx1 = Math.floor((CW - 1 - OX) / s), cy0 = Math.floor(-OY / s), cy1 = Math.floor((CH - 1 - OY) / s), keep = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 6, G = w.g, vis = []; let gaps = false; GC.tick++;
   for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
     const key = (cy + 2048) * 4096 + cx + 2048, X0 = cx * s, Y0 = cy * s; let c = GC.map.get(key);
-    if (!c) { if (GC.map.size >= keep) { let old = null, ok = 0; for (const [k2, c2] of GC.map) if (c2.t < GC.tick && (!old || c2.t < old.t)) { old = c2; ok = k2; } if (old) { if (old.cv) GC.pool.push(old.cv); GC.map.delete(ok); } } c = { cv: null, q: null, h: null, t: 0, tiles: chunkTiles(X0, Y0, s) }; GC.map.set(key, c); }
+    if (!c) { if (GC.map.size >= keep) { let old = null, ok = 0; for (const [k2, c2] of GC.map) if (c2.t < GC.tick && (!old || c2.t < old.t)) { old = c2; ok = k2; } if (old) { if (old.cv) GC.pool.push(old.cv); GC.map.delete(ok); } } c = { cv: null, q: null, h: null, t: 0, tiles: chunkTiles(X0, Y0, s), full: false }; c.whole = chunkWhole(X0, Y0, s); GC.map.set(key, c); }
     const T = c.tiles; let h = 7; for (let n = 0; n < T.length; n++) { const i = T[n], x = i % W; h = (h * 33 + G[i]) | 0; h = (h * 33 + (x > 0 ? G[i - 1] : 31)) | 0; h = (h * 33 + (x < W - 1 ? G[i + 1] : 31)) | 0; h = (h * 33 + (i >= W ? G[i - W] : 31)) | 0; h = (h * 33 + (i < W * (H - 1) ? G[i + W] : 31)) | 0; }
     if (c.h !== h) {
       c.h = h; let any = 0; for (let n = 0; n < T.length; n++) if (G[T[n]] !== DG.VOID) { any = 1; break; }
+      c.full = false; if (c.whole) { c.full = true; for (let n = 0; n < T.length; n++) if (G[T[n]] === DG.VOID) { c.full = false; break; } }
       if (!any) { if (c.cv) { GC.pool.push(c.cv); c.cv = null; } }
       else {
         if (!c.cv) { c.cv = GC.pool.pop() || document.createElement('canvas'); c.q = c.cv.getContext('2d'); }
         if (c.cv.width !== s || c.cv.height !== s) { c.cv.width = s; c.cv.height = s; } else c.q.clearRect(0, 0, s, s);
+        if (c.full) { c.q.fillStyle = bg; c.q.fillRect(0, 0, s, s); }
         for (let n = 0; n < T.length; n++) { const i = T[n], x = i % W, y = (i - x) / W; if (G[i] !== DG.VOID) drawGround(c.q, w, x, y, i, (x - y) * 32 * U - X0, (x + y) * 16 * U - Y0); }
         if (R && !w.floor) tintChunk(c.q, R, T, X0, Y0);
       }
     }
-    c.t = GC.tick; if (c.cv) g.drawImage(c.cv, X0 + OX, Y0 + OY);
+    c.t = GC.tick; if (!c.cv || !c.full) gaps = true; if (c.cv) vis.push(c, X0 + OX, Y0 + OY);
   }
+  if (gaps) { g.fillStyle = bg; g.fillRect(0, 0, CW, CH); }
+  for (let n = 0; n < vis.length; n += 3) g.drawImage(vis[n].cv, vis[n + 1], vis[n + 2]);
 }
 const LOWS = new Set([O.WOODWALL, O.STONEWALL, O.BRICKWALL, O.WINDOW, O.DOOR]);
 const joins = (w, x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return false; const o = w.o[y * W + x]; return o === O.FENCE || LOWS.has(o); };
@@ -951,13 +961,13 @@ function draw(g, sc) {
   const w = sc.w, cam = sc.cam || [CX + .5, CY + .5], players = sc.players || [], mobs = sc.mobs || [], owls = sc.owls || [], drops = sc.drops || []; last = { players, mobs, drops, owls, w, me: sc.me };
   OX = Math.round(CW / 2 - (cam[0] - cam[1]) * 32 * U); OY = Math.round(CH / 2 - (cam[0] + cam[1]) * 16 * U + 12 * U);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const th = w && w.floor ? (w.floor.theme | 0) : -1; if (th !== THEME) THEME = th;
-  g.fillStyle = THEME < 0 ? '#080d11' : dpal().top; g.fillRect(0, 0, CW, CH);
+  const bg = THEME < 0 ? '#080d11' : dpal().top; if (!w || !BK) { g.fillStyle = bg; g.fillRect(0, 0, CW, CH); }
   if (!w) { live = false; return; }
   const me = players.find(p => p.k === sc.me), mp = me ? S2(me.x, me.y) : null, md = me ? me.x + me.y : 0; CHAPEL.me = me ? [me.x, me.y] : null;
   const c4 = [W2(0, 0), W2(CW, 0), W2(0, CH), W2(CW, CH)], x0 = Math.max(0, Math.floor(Math.min(...c4.map(c => c[0]))) - 3), x1 = Math.min(W - 1, Math.ceil(Math.max(...c4.map(c => c[0]))) + 3), y0 = Math.max(0, Math.floor(Math.min(...c4.map(c => c[1]))) - 3), y1 = Math.min(H - 1, Math.ceil(Math.max(...c4.map(c => c[1]))) + 3);
   const list = [], lamps = [], mx = 70 * U, folk = sc.folk || [], vig = sc.vigils && sc.vigils.length ? new Set(sc.vigils) : null, hearthI = sc.hearth >= 0 ? sc.hearth : -1; last.folk = folk;
   const units = sc.units || [], sg = sc.siege || null, R0 = regOf(), bset = sc.beacons && sc.beacons.length ? new Set(sc.beacons) : null; if (R0 && !actAsked) loadAct();
-  if (BK) groundChunks(g, w);
+  if (BK) groundChunks(g, w, bg);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const sx = (x - y) * 32 * U + OX, sy = (x + y) * 16 * U + OY; if (sx < -mx * 3 || sx > CW + mx * 3 || sy < -mx * 2 || sy > CH + mx * 4) continue;
     const i = y * W + x, o = w.o[i];
