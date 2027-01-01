@@ -730,39 +730,34 @@ function drawGround(g, w, x, y, i, sx, sy) {
 const RTINT = [null, '108,104,150', '156,104,58', '22,92,84'];
 const regOf = () => typeof REG !== 'undefined' && REG ? REG : null;
 // every tile of one region and strength goes into one shape that is filled once, so that the tiles' edges do not show as lines
-function tintChunk(q, R, tiles, X0, Y0) {
+function tintChunk(q, R, bx, by, n, ox, oy) {
   const paths = new Map();
-  for (const i of tiles) { const x = i % W, y = (i - x) / W;
+  for (let y = Math.max(0, by); y < Math.min(H, by + n); y++) for (let x = Math.max(0, bx); x < Math.min(W, bx + n); x++) {
     const k = R.at(x, y); if (!RTINT[k]) continue; const key = k * 2 + (R.at(x - 1, y) !== k || R.at(x + 1, y) !== k || R.at(x, y - 1) !== k || R.at(x, y + 1) !== k ? 1 : 0); let p = paths.get(key); if (!p) paths.set(key, p = new Path2D());
-    const sx = (x - y) * 32 * U - X0, sy = (x + y) * 16 * U - Y0; p.moveTo(sx, sy - U); p.lineTo(sx + 34 * U, sy + 16 * U); p.lineTo(sx, sy + 33 * U); p.lineTo(sx - 34 * U, sy + 16 * U); p.closePath(); }
+    const sx = ((x - bx) - (y - by)) * 32 * U + ox, sy = ((x - bx) + (y - by)) * 16 * U + oy; p.moveTo(sx, sy - U); p.lineTo(sx + 34 * U, sy + 16 * U); p.lineTo(sx, sy + 33 * U); p.lineTo(sx - 34 * U, sy + 16 * U); p.closePath(); }
   q.globalCompositeOperation = 'source-atop'; for (const [key, p] of paths) { q.fillStyle = `rgba(${RTINT[key >> 1]},${key & 1 ? .1 : .2})`; q.fill(p, 'nonzero'); } q.globalCompositeOperation = 'source-over';
 }
-// The ground is painted once into square pictures that lie side by side on the screen, which are reused until a tile in one of them changes.
-// They do not overlap, so each point of the screen is painted with ground once (pictures cut along the tiles' slanted rows overlapped by half, which cost phones heat).
-const GC = { s: 512, map: new Map(), w: null, u: 0, th: -9, pool: [], tick: 0 };
-function chunkTiles(X0, Y0, s) { // every tile whose picture can reach into the square, in the order the ground was always painted (row by row)
-  const t = [], u0 = Math.ceil((X0 - 36 * U) / (32 * U)), u1 = Math.floor((X0 + s + 36 * U) / (32 * U)), v0 = Math.ceil((Y0 - 36 * U) / (16 * U)), v1 = Math.floor((Y0 + s + 4 * U) / (16 * U));
-  for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) { if ((u + v) & 1) continue; const x = (u + v) / 2, y = (v - u) / 2; if (x >= 0 && y >= 0 && x < W && y < H) t.push(y * W + x); }
-  return Int32Array.from(t).sort();
-}
-function groundChunks(g, w) {
-  const s = GC.s; if (GC.w !== w || GC.u !== U || GC.th !== THEME) { for (const [, c] of GC.map) if (c.cv) GC.pool.push(c.cv); GC.map.clear(); GC.w = w; GC.u = U; GC.th = THEME; }
-  const R = regOf(), cx0 = Math.floor(-OX / s), cx1 = Math.floor((CW - 1 - OX) / s), cy0 = Math.floor(-OY / s), cy1 = Math.floor((CH - 1 - OY) / s), keep = (cx1 - cx0 + 2) * (cy1 - cy0 + 2) + 6, G = w.g; GC.tick++;
-  for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
-    const key = (cy + 2048) * 4096 + cx + 2048, X0 = cx * s, Y0 = cy * s; let c = GC.map.get(key);
-    if (!c) { if (GC.map.size >= keep) { let old = null, ok = 0; for (const [k2, c2] of GC.map) if (c2.t < GC.tick && (!old || c2.t < old.t)) { old = c2; ok = k2; } if (old) { if (old.cv) GC.pool.push(old.cv); GC.map.delete(ok); } } c = { cv: null, q: null, h: null, t: 0, tiles: chunkTiles(X0, Y0, s) }; GC.map.set(key, c); }
-    const T = c.tiles; let h = 7; for (let n = 0; n < T.length; n++) { const i = T[n], x = i % W; h = (h * 33 + G[i]) | 0; h = (h * 33 + (x > 0 ? G[i - 1] : 31)) | 0; h = (h * 33 + (x < W - 1 ? G[i + 1] : 31)) | 0; h = (h * 33 + (i >= W ? G[i - W] : 31)) | 0; h = (h * 33 + (i < W * (H - 1) ? G[i + W] : 31)) | 0; }
+// the ground is painted once into pictures of 6 by 6 tiles, which are reused until a tile in one of them changes
+const GC = { n: 6, map: new Map(), w: null, u: 0, th: -9, pool: [], tick: 0 };
+function groundChunks(g, w, x0, x1, y0, y1) {
+  const n = GC.n; if (GC.w !== w || GC.u !== U || GC.th !== THEME) { for (const [, c] of GC.map) if (c.cv) GC.pool.push(c.cv); GC.map.clear(); GC.w = w; GC.u = U; GC.th = THEME; }
+  const cw = Math.ceil(n * 64 * U + 8 * U), ch = Math.ceil(n * 32 * U + 8 * U), ox = Math.round(n * 32 * U + 4 * U), oy = Math.round(4 * U), R = regOf(); GC.tick++;
+  for (let cy = Math.floor(y0 / n); cy <= Math.floor(y1 / n); cy++) for (let cx = Math.floor(x0 / n); cx <= Math.floor(x1 / n); cx++) {
+    const bx = cx * n, by = cy * n, px = Math.round((bx - by) * 32 * U + OX) - ox, py = Math.round((bx + by) * 16 * U + OY) - oy; if (px > CW || py > CH || px + cw < 0 || py + ch < 0) continue;
+    let h = 7; for (let y = by - 1; y <= by + n; y++) for (let x = bx - 1; x <= bx + n; x++) h = (h * 33 + (x >= 0 && y >= 0 && x < W && y < H ? w.g[y * W + x] : 31)) | 0;
+    const key = cy * 4096 + cx; let c = GC.map.get(key);
+    if (!c) { if (GC.map.size >= 30) { let old = null, ok = 0; for (const [k2, c2] of GC.map) if (c2.t < GC.tick && (!old || c2.t < old.t)) { old = c2; ok = k2; } if (old) { if (old.cv) GC.pool.push(old.cv); GC.map.delete(ok); } } c = { cv: null, q: null, h: null, t: 0 }; GC.map.set(key, c); }
     if (c.h !== h) {
-      c.h = h; let any = 0; for (let n = 0; n < T.length; n++) if (G[T[n]] !== DG.VOID) { any = 1; break; }
+      c.h = h; let any = 0; for (let y = Math.max(0, by); y < Math.min(H, by + n) && !any; y++) for (let x = Math.max(0, bx); x < Math.min(W, bx + n); x++) if (w.g[y * W + x] !== DG.VOID) { any = 1; break; }
       if (!any) { if (c.cv) { GC.pool.push(c.cv); c.cv = null; } }
       else {
         if (!c.cv) { c.cv = GC.pool.pop() || document.createElement('canvas'); c.q = c.cv.getContext('2d'); }
-        if (c.cv.width !== s || c.cv.height !== s) { c.cv.width = s; c.cv.height = s; } else c.q.clearRect(0, 0, s, s);
-        for (let n = 0; n < T.length; n++) { const i = T[n], x = i % W, y = (i - x) / W; if (G[i] !== DG.VOID) drawGround(c.q, w, x, y, i, (x - y) * 32 * U - X0, (x + y) * 16 * U - Y0); }
-        if (R && !w.floor) tintChunk(c.q, R, T, X0, Y0);
+        if (c.cv.width !== cw || c.cv.height !== ch) { c.cv.width = cw; c.cv.height = ch; } else c.q.clearRect(0, 0, cw, ch);
+        for (let y = Math.max(0, by); y < Math.min(H, by + n); y++) for (let x = Math.max(0, bx); x < Math.min(W, bx + n); x++) { const i = y * W + x; if (w.g[i] !== DG.VOID) drawGround(c.q, w, x, y, i, ((x - bx) - (y - by)) * 32 * U + ox, ((x - bx) + (y - by)) * 16 * U + oy); }
+        if (R && !w.floor) tintChunk(c.q, R, bx, by, n, ox, oy);
       }
     }
-    c.t = GC.tick; if (c.cv) g.drawImage(c.cv, X0 + OX, Y0 + OY);
+    c.t = GC.tick; if (c.cv) g.drawImage(c.cv, px, py);
   }
 }
 const LOWS = new Set([O.WOODWALL, O.STONEWALL, O.BRICKWALL, O.WINDOW, O.DOOR]);
@@ -957,7 +952,7 @@ function draw(g, sc) {
   const c4 = [W2(0, 0), W2(CW, 0), W2(0, CH), W2(CW, CH)], x0 = Math.max(0, Math.floor(Math.min(...c4.map(c => c[0]))) - 3), x1 = Math.min(W - 1, Math.ceil(Math.max(...c4.map(c => c[0]))) + 3), y0 = Math.max(0, Math.floor(Math.min(...c4.map(c => c[1]))) - 3), y1 = Math.min(H - 1, Math.ceil(Math.max(...c4.map(c => c[1]))) + 3);
   const list = [], lamps = [], mx = 70 * U, folk = sc.folk || [], vig = sc.vigils && sc.vigils.length ? new Set(sc.vigils) : null, hearthI = sc.hearth >= 0 ? sc.hearth : -1; last.folk = folk;
   const units = sc.units || [], sg = sc.siege || null, R0 = regOf(), bset = sc.beacons && sc.beacons.length ? new Set(sc.beacons) : null; if (R0 && !actAsked) loadAct();
-  if (BK) groundChunks(g, w);
+  if (BK) groundChunks(g, w, x0, x1, y0, y1);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const sx = (x - y) * 32 * U + OX, sy = (x + y) * 16 * U + OY; if (sx < -mx * 3 || sx > CW + mx * 3 || sy < -mx * 2 || sy > CH + mx * 4) continue;
     const i = y * W + x, o = w.o[i];
