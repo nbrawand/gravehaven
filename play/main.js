@@ -20,7 +20,7 @@ const flags = store.get('flags') || {};
 // ---- what the screens read ----
 const S = { phase: 'menu', touch: matchMedia('(pointer: coarse)').matches, profile: { name: me.name, col: me.col, cls: me.cls }, worlds: [], rooms: [], online: false,
   byCode: !window.claude, codeHint: /^#[A-Za-z]{4}$/.test(location.hash) ? location.hash.slice(1).toUpperCase() : '',
-  note: 'Looking for friends…', update: null, sound: store.get('sound') !== false, music: typeof Sound !== 'undefined' && Sound.musicOn, rev: { menu: 0, inv: 0, char: 0, chest: 0, who: 0, chat: 0, town: 0 } };
+  note: 'Looking for friends…', update: null, sound: store.get('sound') !== false, cool: store.get('cool') === true, music: typeof Sound !== 'undefined' && Sound.musicOn, rev: { menu: 0, inv: 0, char: 0, chest: 0, who: 0, chat: 0, town: 0 } };
 const freshPlay = () => Object.assign(S, { world: null, k: 0, who: [], pos: {}, cls: me.cls, lvl: 1, xp: 0, pts: 0, spts: 0, st: CLASSES[me.cls].st.slice(), sk: [1, 0, 0, 0], tr: null, bar: [-1, -1, -1, -1], rs: 0, c: null,
   hp: 1, mp: 0, dead: false, riseAt: 0, inv: emptyInv(), eq: emptyInv(EQN), held: 0, chest: null, cd: [0, 0, 0, 0, 0], cdLen: [1, 1, 1, 1, 1], x: CX + .5, y: CY + .5, w: null, t: .1,
   chat: [], boss: null, usable: '', acts: [], hint: '', duel: null, realm: null, where: {}, town: null, talkTo: null });
@@ -942,7 +942,8 @@ const siegeAt = () => { const a = S.town && !S.realm && S.town.act, g = a && a.s
 let demo = null, last = performance.now(), drawnAt = 0;
 // Behind the opening screens and behind an open page (bag, map, talk) little moves, so the world is painted 30 times a second there, not 60: phones ran hot.
 // The game itself (step) and the screens still run every frame.
-const calm = () => !playing() || busy();
+// Cool mode (a switch beside Sounds, off unless the player turns it on): 30 pictures a second everywhere and a slightly softer picture, for phones that run hot.
+const calm = () => S.cool || !playing() || busy();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
@@ -957,7 +958,7 @@ function frame(now) {
   ui('frame', now);
 }
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = Math.min(window.devicePixelRatio || 1, S.cool ? 1.5 : 2);
   const w = Math.max(1, Math.round(innerWidth * dpr)), h = Math.max(1, Math.round(innerHeight * dpr));
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   art('resize', w, h, dpr);
@@ -1046,6 +1047,7 @@ window.Game = {
   hold, cast, use, unselect: () => { if (!sel) return false; sel = null; return true; }, backup, restore, toServer, fromServer, offServer,
   duel(k, yes) { if (!playing()) return; send({ t: 'duel', k: k | 0, yes: !!yes }); if (!yes && S.duel && S.duel.from === (k | 0)) S.duel = null; }, // challenge or accept with true; decline or yield with false
   invite() { if (share && shareS) { try { share.set({ open: !shareS.open }); return; } catch (e) { report(e); } } toast('Share this page from Claude, then friends open it and pick your world.'); },
+  cool(on) { S.cool = !!on; store.set('cool', S.cool); resize(); S.rev.menu++; },
   sound(on) { S.sound = !!on; store.set('sound', S.sound); if (snd) snd.setSfx(S.sound); S.rev.menu++; },
   music(on) { S.music = !!on; if (snd) snd.setMusic(S.music); S.rev.menu++; },
   update() { // the "Update ready" button: keep the world, then load the newest version. A fresh address is always fetched anew, where a plain reload may bring the old page back.

@@ -59,11 +59,12 @@
   const hasMusic = () => typeof Game.music === 'function';
   const soundOn = () => typeof S.sound === 'boolean' ? S.sound : typeof Sound !== 'undefined' && Sound && typeof Sound.sfxOn === 'boolean' ? Sound.sfxOn : true;
   const musicOn = () => typeof S.music === 'boolean' ? S.music : typeof Sound !== 'undefined' && Sound ? Sound.musicOn !== false : true;
-  const swKey = () => [typeof Game.sound === 'function', soundOn(), hasMusic(), musicOn()].join();
+  const swKey = () => [typeof Game.sound === 'function', soundOn(), hasMusic(), musicOn(), !!S.cool].join();
   function switches(box) { // (re)builds the row of switches in box
     box.textContent = ''; const add = (f, word, onNow, fn) => { const b = btn('u-btn sm u-sw', '', () => { fn(!onNow); K.sw = K.pause = null; }); b.dataset.f = f; b.setAttribute('aria-pressed', onNow); b.setAttribute('aria-label', word + (onNow ? ' on' : ' off')); b.append(h('span', '', word), h('b', '', onNow ? 'On' : 'Off')); box.append(b); };
     if (hasMusic()) add('music', 'Music', musicOn(), v => Game.music(v));
     if (typeof Game.sound === 'function') add('sound', 'Sounds', soundOn(), v => Game.sound(v));
+    if (typeof Game.cool === 'function') { add('cool', 'Cool mode', !!S.cool, v => Game.cool(v)); box.append(h('p', 'u-swnote', 'Cool mode draws less often and a little softer, so a phone stays cooler and its battery lasts longer.')); }
     box.hidden = !box.childNodes.length;
   }
   function buildMenu() {
