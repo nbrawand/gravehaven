@@ -140,3 +140,4 @@ footer p { margin: 12px auto 0; color: var(--dim); font-size: 16px; }
   table { font-size: 16.5px; }
   td, th { padding: 8px 7px; }
 }
+.hero + main > .cards:first-child { margin-top: 28px; }
