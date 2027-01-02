@@ -1118,6 +1118,5 @@ const cl = window.claude, hot = cl && cl.hot;
 })();
 }
 
-// Ceckard Dain's story cards: a screen file, loaded last and only in a page. If it never arrives the game plays on without them.
-// (The act 1 movies were loaded here as movie.js, with Dain's voice files set in its onload. They are out of the game for now; the file is kept in the project's notes.)
-if (typeof document !== 'undefined' && document.head) { const s = document.createElement('script'); s.src = 'story.js'; document.head.append(s); }
+// Ceckard Dain's words no longer come up by themselves over the game (Nick, 2027-01-02: "remove the pop up quest text that interrupts game play").
+// Everything the cards said is still read by talking to Dain. story.js, which showed them, is kept in the project's backups (pre-quiet-text).
