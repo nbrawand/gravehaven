@@ -33,3 +33,8 @@ addresses. No game data is stored on any server.
 Plain HTML, CSS and JavaScript. `index.html` loads `peerjs.min.js` (PeerJS 1.5.4, MIT licence) and the game's own
 scripts; `guide/` holds the how-to-play pages. `version.json` carries a mark of the current build, which the game
 reads to offer **Update ready** on its main menu. To run it yourself, serve this folder with any static web server.
+
+## License
+
+Copyright © 2026–2027 nbrawand. All rights reserved. Gravehaven is free to play, but it is not open source:
+see [LICENSE.md](LICENSE.md) for what is and is not allowed.
