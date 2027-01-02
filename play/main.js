@@ -284,7 +284,7 @@ function advertise() {
   const ad = host ? { c: host.code, n: host.name, p: host.everyone.size, h: cleanName(me.name, 'Someone') } : null, j = JSON.stringify(ad);
   if (j === adKey) return; adKey = j; lobby.presence({ ad }).catch(() => { adKey = ''; });
 }
-const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+const loadPeer = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; /* the copy that comes with the page (site/build.sh): the game runs no script from another address */ s.onload = ok; s.onerror = no; document.head.append(s); });
 async function startJoin(code) {
   code = String(code || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 4) return;
   const mine = { code }; begin(mine, 'Finding the world…'); hostPeer = null; let look = null; // look: the server is still being asked whether it has this world
