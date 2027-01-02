@@ -271,7 +271,8 @@ async function goLive(mine) { // let friends in
     msg: (p, m) => { if (!host || !m || typeof m !== 'object' || !fair(p)) return; try { if (m.t === 'hello' && !letIn(mine, p, m)) return; if (m.t === 'hello') host.join(p, m, x => link && link.send(p, x && x.t === 'w' ? { ...x, by: cleanName(me.name, '') } : x)); else host.op(p, m); } catch (e) { report(e); } },
     state: (p, s) => { if (!fair(p)) return; try { const q = host && host.player(p); if (q) host.state(q, s); } catch (e) { report(e); } },
     leave: p => { seen.delete(p); try { if (host) host.leave(p); } catch (e) { report(e); } },
-    fail: t => { if (session !== mine) return; toast(t === 'unavailable-id' ? 'This world is already open on another device.' : 'Friends cannot reach this world right now.'); },
+    // said once and gone with the toast: the link keeps trying by itself and fails again every few seconds, which used to keep the message up for good (Nick, 2027-01-02). Said again after ten minutes of trouble at the earliest.
+    fail: t => { if (session !== mine) return; const now = performance.now(); if (now - (mine.failAt || -1e9) < 600000) return; mine.failAt = now; toast(t === 'unavailable-id' ? 'This world is already open on another device.' : 'Friends cannot reach this world right now.'); },
     dead: () => { if (session === mine) toast('The connection to Claude was closed. Friends cannot join until you reopen the world.'); } };
   try {
     if (lobby) { const r = await openRoom(mine.code); if (session !== mine) { if (r !== lobby && r.leave) r.leave().catch(() => {}); return; } link = new RoomLink(r, mine.code, true, on, () => openRoom(mine.code)); advertise(); }
