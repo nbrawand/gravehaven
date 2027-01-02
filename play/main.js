@@ -227,7 +227,7 @@ async function startHost(save) {
     const q = host.player('me'); if (q && C.ready) host.state(q, myState());
     host.tick(dt); const s = host.snapshot(); onSnap(s); if (link) link.setState(s);
     if (++n % 200 === 0 && host.dirty) saveNow();
-    if (n % 20 === 0) advertise();
+    if (n % 20 === 0) { advertise(); sweep(); }
   }, 100);
   saveNow(); goLive(mine);
 }
@@ -258,11 +258,19 @@ function hostVer(mine, v, again) {
   });
   return true;
 }
+// A host takes messages from anyone who has the world's code, so it guards itself the way the world server does (server/server.js):
+// one connection gets at most 120 messages a second (a page sends about 15), a fault in one message never reaches the world's clock,
+// and a connection that has not become a player within 30 seconds is closed, so idle ones cannot fill the world's places.
+const seen = new Map(); // connection -> { at: when it came, t and n: messages counted in the running second }
+const fair = p => { const c = seen.get(p), t = performance.now(); if (!c) return true; if (t - c.t > 1000) { c.t = t; c.n = 0; } return ++c.n <= 120; };
+function sweep() { if (!host || !link || !link.kick) return; const t = performance.now(); for (const [p, c] of seen) if (t - c.at > 30000 && !host.player(p)) { seen.delete(p); try { link.kick(p); } catch (e) { report(e); } } }
 async function goLive(mine) { // let friends in
+  seen.clear();
   const on = {
-    msg: (p, m) => { if (!host || !m || typeof m !== 'object') return; if (m.t === 'hello' && !letIn(mine, p, m)) return; if (m.t === 'hello') host.join(p, m, x => link && link.send(p, x && x.t === 'w' ? { ...x, by: cleanName(me.name, '') } : x)); else host.op(p, m); },
-    state: (p, s) => { const q = host && host.player(p); if (q) host.state(q, s); },
-    leave: p => host && host.leave(p),
+    peer: p => { seen.set(p, { at: performance.now(), n: 0, t: 0 }); },
+    msg: (p, m) => { if (!host || !m || typeof m !== 'object' || !fair(p)) return; try { if (m.t === 'hello' && !letIn(mine, p, m)) return; if (m.t === 'hello') host.join(p, m, x => link && link.send(p, x && x.t === 'w' ? { ...x, by: cleanName(me.name, '') } : x)); else host.op(p, m); } catch (e) { report(e); } },
+    state: (p, s) => { if (!fair(p)) return; try { const q = host && host.player(p); if (q) host.state(q, s); } catch (e) { report(e); } },
+    leave: p => { seen.delete(p); try { if (host) host.leave(p); } catch (e) { report(e); } },
     fail: t => { if (session !== mine) return; toast(t === 'unavailable-id' ? 'This world is already open on another device.' : 'Friends cannot reach this world right now.'); },
     dead: () => { if (session === mine) toast('The connection to Claude was closed. Friends cannot join until you reopen the world.'); } };
   try {

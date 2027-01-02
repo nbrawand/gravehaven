@@ -248,11 +248,15 @@ class PeerLink {
       if (on.fail) on.fail(e.type);
     });
     this.p.on('disconnected', () => setTimeout(() => { if (!this.closed && !this.p.destroyed && this.p.disconnected) this.p.reconnect(); }, 2000));
-    if (host) this.p.on('connection', c => this.add(c)); else this.p.on('open', () => this.dial());
+    this.live = new Set(); // every connection a host has taken and not yet let go, open or still opening
+    if (host) this.p.on('connection', c => {
+      if (this.live.size >= PeerLink.MOST) { try { c.on('open', () => this.drop(c)); c.on('error', () => {}); } catch {} return; } // a world has eight places: more connections than this are someone filling it up
+      c.born = Date.now(); this.live.add(c); this.add(c);
+    }); else this.p.on('open', () => this.dial());
     this.stop = every(() => this.check(), 1000);
   }
   dial() { if (this.closed || this.host || this.conns.size || this.pending) return; this.dialAt = Date.now(); this.add(this.pending = this.p.connect(this.id, { reliable: true, serialization: 'json' })); }
-  drop(c) { if (!c) return; if (this.pending === c) this.pending = null; this.wait.delete(c); try { c.close(); } catch {} }
+  drop(c) { if (!c) return; if (this.pending === c) this.pending = null; this.wait.delete(c); this.live.delete(c); try { c.close(); } catch {} }
   add(c) {
     c.on('open', () => {
       if (this.closed) return this.drop(c);
@@ -289,7 +293,7 @@ class PeerLink {
     for (const d of buf) if (this.conns.get(c.peer) === c && !this.closed) this.give(c, d);
   }
   gone(c) {
-    this.wait.delete(c); if (this.pending === c) this.pending = null;
+    this.wait.delete(c); this.live.delete(c); if (this.pending === c) this.pending = null;
     if (this.conns.get(c.peer) === c) { this.conns.delete(c.peer); if (!this.closed && this.on.leave) this.on.leave(c.peer); }
     try { c.close(); } catch {}
   }
@@ -304,17 +308,20 @@ class PeerLink {
       if (this.closed) return;
     }
     for (const c of [...this.wait]) { if (c.dev || now - c.since > 3000) this.judge(c); if (this.closed) return; }
+    for (const c of [...this.live]) if (!c.open && now - c.born > 30000) this.drop(c); // one that never opened, or closed without a word
     // A call to the host can get lost on the way (seen about once in 40 joins): no answer within 4 s, or no open
     // connection within 10 s, and it is made again rather than left hanging until the game gives up.
     if (this.pending && (now - this.dialAt > 10000 || (now - this.dialAt > 4000 && this.unanswered(this.pending)))) { this.drop(this.pending); this.again = true; }
     if (!this.host && (this.was || this.again) && !this.conns.size && !this.pending && now - this.dialAt > 3000 && this.p.open) this.dial(); // look for the host again
   }
   unanswered(c) { const pc = c.peerConnection; return !pc || pc.signalingState === 'have-local-offer'; }
+  kick(peer) { const c = this.conns.get(peer); if (c) this.gone(c); } // the host closes a connection that never became a player
   put(c, d) { try { c.send(d); c.out = Date.now(); return true; } catch { return false; } }
   send(peer, m) { const c = this.conns.get(peer); return !!c && this.put(c, { m }); }
   setState(s) { for (const c of this.conns.values()) if (!c.dataChannel || c.dataChannel.bufferedAmount < 20000) this.put(c, { s }); }
   close() { if (this.closed) return; this.closed = true; this.stop(); try { this.p.destroy(); } catch {} }
 }
+PeerLink.MOST = 24; // connections a host keeps at once: a world has eight places, and the rest is room for reloads and late goodbyes
 // ---- which versions can play together ----
 // Host and friend tell each other { v, old, r } before the world is sent. v counts up; old is the lowest v of the other
 // side that this version can still play with; r is the mark of the rule files (the website build and the server write it).
