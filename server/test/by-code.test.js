@@ -45,6 +45,11 @@ const step = async (n, f) => { const t = Date.now(); try { const x = await f(); 
     await a.eval(() => Game.leave()); await b.eval(() => Game.leave()); assert.ok(await until(() => /closed \w+ empty/.test(srv.text), 25000), srv.text);
     await join(a);
   });
+  await step('a connection that never becomes a player is closed after 30 seconds, and the friend plays on', async () => {
+    assert.ok(await b.eval(code => new Promise(done => { const p = new Peer(window.MATTBOX_PEER); p.on('open', () => { const c = window.__idle = p.connect('mattbox-world-' + code.toLowerCase(), { reliable: true, serialization: 'json' }); c.on('open', () => { c.send({ i: 'idle-device' }); setInterval(() => { try { if (c.open) c.send({ b: 1 }); } catch (e) {} }, 1000); done(true); }); c.on('close', () => { window.__idleClosed = Date.now(); }); }); setTimeout(() => done(false), 15000); }), code), 'the idle connection never opened');
+    const t = Date.now(); await sleep(20000); assert.ok(!await b.eval(() => window.__idleClosed), 'it was closed too early');
+    assert.ok(await b.until(() => !!window.__idleClosed, null, 25000), 'it was never closed'); assert.ok(await a.eval(() => Game.S.phase === 'play')); return Math.round((Date.now() - t) / 1000) + ' s';
+  });
   await step('worlds.js lists the world with its code and when it was played', async () => {
     const t = require('child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'worlds.js')], { env: { DATA_DIR: dir } }).toString(); assert.ok(t.includes(code + '  Friday world') && !/not played/.test(t), t);
   });

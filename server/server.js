@@ -23,6 +23,8 @@ class Room { // one open world
   tick() {
     const t = now(), dt = Math.min(1, (t - this.last) / 1000); this.last = t;
     if (!this.conns.size) { if (t - this.emptyAt > 15000) this.close('empty'); return; } // nobody here: time stands still, then the world is put away
+    for (const c of [...this.conns.values()]) if (!c.in && t - c.since > 30000) c.drop(); // connected but never became a player: it may not keep a place (a world takes 16 connections)
+    if (!this.conns.size) return;
     let text;
     try { this.host.tick(dt); text = JSON.stringify(this.host.snapshot()); this.faults = 0; }
     catch (e) { // one bad tick is logged; a world that keeps failing is closed WITHOUT saving, so the last good save stands
@@ -83,7 +85,7 @@ async function enter(c, code) { // a friend's phone has connected
   c.left = () => { c.gone = true; if (room) room.leave(c); };
   let r = null; try { r = await roomFor(code); } catch (e) { log('open failed', code, e && e.stack || e); }
   if (c.gone) return; if (!r || r.closed || r.conns.size >= 16) return c.drop();
-  room = r; r.conns.set(c.id, c); for (const [k, m] of early) r.take(c, k, m);
+  room = r; c.since = now(); r.conns.set(c.id, c); for (const [k, m] of early) r.take(c, k, m);
 }
 
 const codes = byCode({ store, enter, log });
